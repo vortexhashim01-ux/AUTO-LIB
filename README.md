@@ -1,5 +1,5 @@
 # HI BRUHHH 
-1)open terminal (or) cmd
+1)open terminal (or) cmd,<br>
 2)choose path (cd AUTOLIB)
 3)the use -> python app.py
 server will start and you could use AUTOLIB
