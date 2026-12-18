@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ result.title }} &mdash; Result{% endblock %}
+{% block page_title %}{{ result.title }} &mdash; Result{% endblock %}
+{% block page_subtitle %}Import summary for {{ result.filename }}{% endblock %}
+
+{% block content %}
+<div class="panel import-result-panel">
+  <div class="panel-head">
+    <h2>
+      {% if result.imported > 0 and result.duplicates == 0 and result.invalid == 0 and result.excluded == 0 and result.failed == 0 %}
+        Import Completed Successfully
+      {% elif result.imported > 0 %}
+        Import Completed
+      {% else %}
+        Import Finished &mdash; No Records Imported
+      {% endif %}
+    </h2>
+    <a class="link" href="{{ url_for(result.page_endpoint) }}">&larr; Back to {{ result.section_noun }}</a>
+  </div>
+
+  <p class="section-note">
+    File: <strong>{{ result.filename }}</strong> ({{ result.file_type_label }})
+  </p>
+
+  {% if result.error %}
+    <div class="alert alert-danger">{{ result.error }}</div>
+  {% endif %}
+
+  {% if result.imported > 0 and result.duplicates == 0 and result.invalid == 0 and result.excluded == 0 and result.failed == 0 %}
+    <div class="alert alert-success">
+      Import Completed Successfully &mdash; all {{ result.imported }} record(s) were
+      imported into the existing {{ result.section }} collection.
+    </div>
+  {% elif result.imported > 0 %}
+    <div class="alert alert-warning">
+      Partially completed &mdash; {{ result.imported }} of {{ result.total }} record(s)
+      were imported. Every skipped record is listed below with its reason.
+      Existing records were not modified.
+    </div>
+  {% else %}
+    <div class="alert alert-warning">
+      No records were imported. Every detected record is listed below with its
+      reason.
+    </div>
+  {% endif %}
+
+  <div class="result-summary">
+    <div class="result-stat">
+      <span>Total records detected</span>
+      <strong>{{ result.total }}</strong>
+    </div>
+    <div class="result-stat result-ok">
+      <span>Successfully imported</span>
+      <strong>{{ result.imported }}</strong>
+    </div>
+    <div class="result-stat result-warn">
+      <span>Duplicates skipped</span>
+      <strong>{{ result.duplicates }}</strong>
+    </div>
+    <div class="result-stat result-bad">
+      <span>Invalid records skipped</span>
+      <strong>{{ result.invalid }}</strong>
+    </div>
+    <div class="result-stat">
+      <span>Excluded (unchecked)</span>
+      <strong>{{ result.excluded }}</strong>
+    </div>
+    {% if result.failed %}
+    <div class="result-stat result-bad">
+      <span>Failed to save</span>
+      <strong>{{ result.failed }}</strong>
+    </div>
+    {% endif %}
+  </div>
+
+  <h3 class="import-subhead">Record details</h3>
+  <div class="table-wrap">
+    <table class="table import-result-table">
+      <thead>
+        <tr>
+          <th>Row</th>
+          <th>Record</th>
+          <th>Outcome</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in result.rows %}
+        <tr class="{{ 'row-danger' if r.outcome in ('invalid', 'failed') else ('row-warning' if r.outcome == 'duplicate' else '') }}">
+          <td class="mono">{{ r.row }}</td>
+          <td>{{ r.label }}</td>
+          <td>
+            {% if r.outcome == 'imported' %}
+              <span class="badge badge-success">Imported</span>
+            {% elif r.outcome == 'duplicate' %}
+              <span class="badge badge-warning">Duplicate skipped</span>
+            {% elif r.outcome == 'invalid' %}
+              <span class="badge badge-danger">Invalid skipped</span>
+            {% elif r.outcome == 'failed' %}
+              <span class="badge badge-danger">Failed</span>
+            {% else %}
+              <span class="badge badge-muted">Excluded</span>
+            {% endif %}
+          </td>
+          <td>{{ r.reason or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{{ url_for(result.page_endpoint) }}">Done</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block page_title %}{{ cfg.title }}{% endblock %}
+{% block page_subtitle %}{{ cfg.subtitle }}{% endblock %}
+
+{% block content %}
+{% if mode == 'upload' %}
+<!-- ==================== 1. Upload ==================== -->
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>{{ cfg.title }}</h2>
+    <a class="link" href="{{ url_for(cfg.page_endpoint) }}">&larr; Back to {{ cfg.section_noun }}</a>
+  </div>
+
+  <p class="section-note">
+    Upload a file containing {{ cfg.section_noun }} records. The file is read and
+    shown as a preview first &mdash; nothing is saved to the database until you
+    check the field mapping, edit rows if needed and confirm the import.
+  </p>
+
+  <form method="post" action="{{ url_for('imports.import_section', section=section) }}"
+        class="form grid-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field field-full">
+      <label for="import_file">{{ cfg.file_label }} <span class="req">*</span></label>
+      <input type="file" id="import_file" name="import_file"
+             accept=".xlsx,.xls,.csv,.pdf,.docx,.json" required>
+      <small class="hint">{{ cfg.upload_hint }}</small>
+      <small class="hint">Maximum file size: {{ max_mb }} MB &middot; maximum {{ max_rows }} records per import.</small>
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for(cfg.page_endpoint) }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">Extract &amp; Preview</button>
+    </div>
+  </form>
+</div>
+
+{% else %}
+<!-- ==================== 2. Mapping ==================== -->
+<div class="panel">
+  <div class="panel-head">
+    <h2>{{ cfg.title }} &mdash; Preview</h2>
+    <a class="link" href="{{ url_for(cfg.page_endpoint) }}">&larr; Back to {{ cfg.section_noun }}</a>
+  </div>
+
+  <p class="section-note">
+    <strong>{{ counts.total }}</strong> record(s) detected in
+    <strong>{{ filename }}</strong> ({{ file_type_label }}). Nothing has been
+    saved yet. Check the field mapping, correct any cell directly in the table,
+    untick rows you do not want, then confirm the import.
+  </p>
+
+  {% for w in extract_warnings %}
+    <p class="import-note import-warning-note">{{ w }}</p>
+  {% endfor %}
+
+  <div class="import-counts" role="status">
+    <span class="import-count">Total records detected: <strong>{{ counts.total }}</strong></span>
+    <span class="import-count import-count-ok">Valid records: <strong>{{ counts.valid }}</strong></span>
+    <span class="import-count import-count-warn">Duplicate records: <strong>{{ counts.duplicate }}</strong></span>
+    <span class="import-count import-count-bad">Invalid records: <strong>{{ counts.invalid }}</strong></span>
+  </div>
+
+  <form method="post" action="{{ url_for('imports.remap_preview', section=section) }}"
+        class="map-form" id="map-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="filename" value="{{ filename }}">
+    <input type="hidden" name="file_type" value="{{ file_type }}">
+    <input type="hidden" name="warnings_json" value="{{ warnings_json }}">
+    <input type="hidden" name="col_count" value="{{ columns|length }}">
+    <input type="hidden" name="row_count" value="{{ raw_grid|length }}">
+    {% for col in columns %}
+      <input type="hidden" name="col_{{ loop.index0 }}_label" value="{{ col.label }}">
+    {% endfor %}
+    {% for row in raw_grid %}
+      {% set r_i = loop.index0 %}
+      {% for cell in row %}
+        <input type="hidden" name="cell_{{ r_i }}_{{ loop.index0 }}" value="{{ cell }}">
+      {% endfor %}
+    {% endfor %}
+
+    <h3 class="import-subhead">Field mapping</h3>
+    <p class="import-note">
+      AUTOLIB matched the columns in your file to its {{ cfg.record_word }} fields.
+      Change any mapping below if it is wrong, then click <strong>Update Preview</strong>.
+      Fields marked <span class="map-badge map-check">check</span> were matched with
+      uncertainty and must be confirmed before importing.
+    </p>
+
+    <div class="map-grid">
+      {% for f in cfg.fields %}
+      {% set info = analysis.sources[f] %}
+      <div class="map-field">
+        <label for="map_{{ f }}">{{ cfg.labels[f] }}{% if f in cfg.required %} <span class="req">*</span>{% endif %}</label>
+        <select id="map_{{ f }}" name="map_{{ f }}" class="input select">
+          <option value="">&mdash; Not in file &mdash;</option>
+          {% for col in columns %}
+            <option value="{{ col.key }}" {{ 'selected' if mapping.get(f) == col.key }}>{{ col.label }}</option>
+          {% endfor %}
+        </select>
+        {% if info.column %}
+          {% if info.status == 'exact' %}
+            <span class="map-badge map-exact">matched</span>
+          {% else %}
+            <span class="map-badge map-check">check</span>
+          {% endif %}
+          {% if info.note %}<small class="hint">{{ info.note }}</small>{% endif %}
+        {% else %}
+          <small class="hint">Not mapped &mdash; values will be blank{% if f in cfg.required %} (required){% endif %}.</small>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if analysis.unmapped %}
+    <p class="import-note">
+      Columns found in the file that are not mapped (ignored):
+      {% for u in analysis.unmapped %}<span class="tag">{{ u.label }}</span> {% endfor %}
+    </p>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-secondary btn-sm">Update Preview</button>
+    </div>
+  </form>
+
+  <!-- ==================== 3. Extracted rows + confirm ==================== -->
+  <form method="post" action="{{ url_for('imports.confirm_import', section=section) }}"
+        id="import-confirm-form" class="import-confirm" data-confirm-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="row_count" value="{{ preview_rows|length }}">
+    <input type="hidden" name="filename" value="{{ filename }}">
+    <input type="hidden" name="file_type" value="{{ file_type }}">
+    <input type="hidden" name="mapping_needs_confirm" value="{{ '1' if analysis.needs_confirmation else '0' }}">
+
+    <h3 class="import-subhead">Extracted records</h3>
+
+    <div class="table-wrap">
+      <table class="table preview-table import-table">
+        <thead>
+          <tr>
+            <th>Import</th>
+            <th>#</th>
+            {% for f in cfg.fields %}
+              <th>{{ cfg.labels[f] }}{% if f in cfg.required %} *{% endif %}</th>
+            {% endfor %}
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in preview_rows %}
+          {% set r_i = loop.index0 %}
+          <tr class="{{ 'row-danger' if r.status == 'invalid' else ('row-warning' if r.status == 'duplicate' else '') }}"
+              data-status="{{ r.status }}">
+            <td class="imp-include">
+              <input type="checkbox" name="row_{{ r_i }}_include"
+                     {{ 'checked' if r.status == 'ok' }}
+                     title="Include this row in the import"
+                     aria-label="Include row {{ r.row_no }}">
+            </td>
+            <td class="mono">{{ r.row_no }}</td>
+            {% for f in cfg.fields %}
+            <td class="imp-cell imp-cell-{{ f }}">
+              <input type="text" name="row_{{ r_i }}_{{ f }}" value="{{ r[f] }}"
+                     {% if cfg.datalists.get(f) %}list="{{ cfg.datalists[f] }}"{% endif %}
+                     {% if f in ('quantity', 'available_copies') %}class="qty-input"{% endif %}
+                     aria-label="{{ cfg.labels[f] }} row {{ r.row_no }}">
+            </td>
+            {% endfor %}
+            <td class="status-cell">
+              {% if r.status == 'invalid' %}
+                <span class="badge badge-danger">Invalid</span>
+                <small class="hint">{{ r.reasons|join('; ') }}</small>
+              {% elif r.status == 'duplicate' %}
+                <span class="badge badge-warning">Duplicate</span>
+                <small class="hint">{{ r.reasons|join('; ') }}</small>
+              {% else %}
+                <span class="badge badge-success">OK</span>
+              {% endif %}
+              {% if r.missing %}
+                <small class="hint">Missing: {{ r.missing|join(', ') }}</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <datalist id="import-department-list">
+      {% for d in datalists.departments %}<option value="{{ d }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="import-year-list">
+      {% for y in datalists.years %}<option value="{{ y }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="import-section-list">
+      {% for s in datalists.sections %}<option value="{{ s }}"></option>{% endfor %}
+    </datalist>
+    {% if section == 'books' %}
+    <datalist id="import-category-list">
+      {% for c in datalists.categories %}<option value="{{ c }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="import-condition-list">
+      {% for c in datalists.conditions %}<option value="{{ c }}"></option>{% endfor %}
+    </datalist>
+    {% endif %}
+
+    {% if analysis.needs_confirmation %}
+    <label class="map-confirm">
+      <input type="checkbox" name="mapping_confirm" value="1" required
+             data-mapping-confirm>
+      <span>I have checked the field mapping above and confirm it is correct
+        ({{ analysis.ambiguous_fields|length }} mapping(s) need checking).</span>
+    </label>
+    {% endif %}
+
+    <p class="import-note">{{ cfg.preview_note }}</p>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for(cfg.page_endpoint) }}">Cancel</a>
+      <button type="submit" class="btn btn-success" data-confirm-btn
+              {% if counts.valid == 0 %}disabled{% endif %}>
+        Confirm Import <span data-selected-count></span>
+      </button>
+    </div>
+    <p class="import-note" data-selection-summary aria-live="polite"></p>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/import-preview.js') }}" defer></script>
+{% endif %}
+{% endblock %}

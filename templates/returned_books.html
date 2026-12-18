@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Returned Books{% endblock %}
+{% block page_title %}Returned Books{% endblock %}
+{% block page_subtitle %}Archive of completed returns{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>Return History <span class="badge badge-success">{{ total }}</span></h2>
+    <div class="head-actions">
+      {% set download_section = 'returned' %}
+      {% set download_section_title = 'all returned book records' %}
+      {% include '_download_menu.html' %}
+      {% set bulk_section = 'returned' %}
+      {% include '_bulk_toolbar.html' %}
+      <a class="btn btn-warning btn-sm" href="{{ url_for('return_book') }}">Process a Return</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ search }}" class="input"
+           placeholder="Search by transaction ID, student ID, book ID or name...">
+    {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('returned_books') }}">Reset</a>
+  </form>
+
+  {% if when == 'today' %}
+  <div class="filter-pills">
+    <span class="pill active">Returned today ({{ today }})</span>
+    <a class="pill" href="{{ url_for('returned_books') }}">Show all returns</a>
+  </div>
+  {% endif %}
+
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table" data-bulk-section="returned">
+      <thead>
+        <tr>
+          <th class="select-cell"><input type="checkbox" class="row-select-all"
+                aria-label="Select all returned books on this page"></th>
+          <th>Transaction ID</th>
+          <th>Student Roll Number</th>
+          <th>Student Name</th>
+          <th>Book ID</th>
+          <th>Book Name</th>
+          <th>Issue Date</th>
+          <th>Expected Return Date</th>
+          <th>Actual Return Date</th>
+          <th>Exact Return Time</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in rows %}
+        <tr>
+          <td class="select-cell">
+            <input type="checkbox" class="row-select"
+                   value="{{ t.transaction_id }}"
+                   data-label="{{ t.transaction_id }} — {{ t.book_name }} ({{ t.roll }})"
+                   aria-label="Select transaction {{ t.transaction_id }}">
+          </td>
+          <td class="mono">{{ t.transaction_id }}</td>
+          <td class="mono">{{ t.roll }}</td>
+          <td>{{ t.student_name }}</td>
+          <td class="mono">{{ t.book_id }}</td>
+          <td>{{ t.book_name }}</td>
+          <td>{{ t.issue_date }}</td>
+          <td>{{ t.return_date }}</td>
+          <td>{{ t.actual_return_date }}</td>
+          <td class="mono">{{ t.return_time | ist }}</td>
+          <td><span class="badge badge-success">RETURNED</span></td>
+          <td class="text-right actions">
+            <button type="button" class="btn btn-danger btn-xs row-delete"
+                    data-section="returned"
+                    data-action="{{ url_for('records.delete_records') }}"
+                    data-csrf="{{ csrf_token }}"
+                    data-id="{{ t.transaction_id }}"
+                    data-label="Transaction {{ t.transaction_id }} — {{ t.book_name }} ({{ t.roll }})">
+              <svg class="trash-ico" width="12" height="12" viewBox="0 0 24 24"
+                   aria-hidden="true" focusable="false">
+                <path d="M4 7h16M9.5 7V4.8h5V7M6.4 7l.8 12.2h9.6L17.6 7M10.2 10.6v5.4M13.8 10.6v5.4"
+                      fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Delete
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include '_pagination.html' %}
+
+  {% else %}
+  <div class="empty">
+    <p class="empty-title">No returned books</p>
+    <p class="empty-sub">
+      {% if search %}
+        No records match your search.
+      {% else %}
+        Completed returns will be archived here.
+      {% endif %}
+    </p>
+    <a class="btn btn-warning" href="{{ url_for('return_book') }}">Process a Return</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

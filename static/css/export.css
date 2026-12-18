@@ -1,0 +1,88 @@
+/* ==========================================================================
+   DOWNLOAD MENU  (section export buttons)
+   --------------------------------------------------------------------------
+   Isolated stylesheet for the small "Download" button added to the header of
+   each data section.  It only uses the design tokens already defined in
+   style.css, so the existing light and dark themes are inherited exactly.
+   No existing rule is overridden.
+   ========================================================================== */
+
+.dl-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dl-details {
+  position: relative;
+  display: inline-block;
+}
+
+/* The <summary> is styled as the existing .btn .btn-sm, so only the native
+   disclosure marker needs hiding. */
+.dl-details > summary.dl-trigger {
+  list-style: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dl-details > summary.dl-trigger::-webkit-details-marker { display: none; }
+.dl-details > summary.dl-trigger::marker { content: ""; }
+
+.dl-ico { flex: none; display: block; }
+
+.dl-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 188px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hover);
+}
+
+.dl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dl-item:hover,
+.dl-item:focus-visible {
+  background: var(--row-hover);
+  color: var(--maroon);
+  text-decoration: none;
+}
+.dl-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--btn-focus-ring);
+}
+html[data-theme="dark"] .dl-item:hover,
+html[data-theme="dark"] .dl-item:focus-visible { color: #f3b3c8; }
+
+.dl-ext {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+/* Never let the menu leave the screen on a phone: open it to the right of
+   the button (the button is the first item in the action row there). */
+@media (max-width: 640px) {
+  .dl-list { left: 0; right: auto; max-width: calc(100vw - 32px); }
+}

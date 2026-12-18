@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Overdue Books{% endblock %}
+{% block page_title %}Overdue Books{% endblock %}
+{% block page_subtitle %}Loans past their expected return date{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>Overdue Books <span class="badge badge-danger">{{ rows|length }}</span></h2>
+    <div class="head-actions">
+      {% set download_section = 'overdue' %}
+      {% set download_section_title = 'overdue book records' %}
+      {% include '_download_menu.html' %}
+      <a class="btn btn-ghost btn-sm"
+         href="{{ url_for('overdue_books', notify='1') }}"
+         onclick="return confirm('Send overdue notifications to n8n?');">
+        Send Overdue Notifications
+      </a>
+    </div>
+  </div>
+
+  <p class="section-note">
+    A transaction is overdue when it is still active and its expected return date has passed.
+    Records older than <strong>{{ danger_days }} days</strong> are highlighted in red.
+  </p>
+
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Student ID</th>
+          <th>Book Name</th>
+          <th>Book ID</th>
+          <th>Issue Date</th>
+          <th>Expected Return Date</th>
+          <th>Overdue Days</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="{{ 'row-danger' if row.overdue_days >= danger_days else 'row-warning' }}">
+          <td>
+            <a class="link" href="{{ url_for('student_detail', student_id=row.student_id) }}">
+              {{ row.student_name }}
+            </a>
+          </td>
+          <td class="mono">{{ row.student_id }}</td>
+          <td>
+            <a class="link" href="{{ url_for('book_detail', book_id=row.book_id) }}">
+              {{ row.book_name }}
+            </a>
+          </td>
+          <td class="mono">{{ row.book_id }}</td>
+          <td>{{ row.issue_date }}</td>
+          <td>{{ row.return_date }}</td>
+          <td>
+            <span class="badge {{ 'badge-danger' if row.overdue_days >= danger_days else 'badge-warning' }}">
+              {{ row.overdue_days }} days
+            </span>
+          </td>
+          <td class="text-right actions">
+            <a class="btn btn-warning btn-xs"
+               href="{{ url_for('return_book', q=row.transaction_id) }}">Process Return</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty empty-ok">
+    <p class="empty-title">No overdue books</p>
+    <p class="empty-sub">Every active loan is within its expected return date. Well done!</p>
+    <a class="btn btn-ghost" href="{{ url_for('issued_books') }}">View issued books</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

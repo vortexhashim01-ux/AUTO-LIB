@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Return Book{% endblock %}
+{% block page_title %}Return Book{% endblock %}
+{% block page_subtitle %}Search and confirm a book return{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>Process a Return</h2>
+    <a class="link" href="{{ url_for('returned_books') }}">View returned books</a>
+  </div>
+
+  <!-- Search for an active transaction -->
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ search }}" class="input"
+           placeholder="Search by transaction ID, student ID, book ID or name...">
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('return_book') }}">Clear</a>
+  </form>
+
+  {% if not search %}
+    <div class="empty">
+      <p class="empty-title">Search for an active transaction</p>
+      <p class="empty-sub">Enter a transaction ID, student ID, book ID or a name to find an issued book.</p>
+    </div>
+  {% elif rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Book Details</th>
+          <th>Student Details</th>
+          <th>Issue Date</th>
+          <th>Expected Return Date</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in rows %}
+        <tr>
+          <td class="mono">{{ t.transaction_id }}</td>
+          <td>
+            <strong>{{ t.book_name }}</strong><br>
+            <span class="muted mono">ID: {{ t.book_id }}</span><br>
+            <span class="muted">Author: {{ t.book_author }}</span>
+          </td>
+          <td>
+            <strong>{{ t.student_name }}</strong><br>
+            <span class="muted mono">Roll: {{ t.roll }}</span><br>
+            <span class="muted">{{ t.student_department }}</span>
+          </td>
+          <td>{{ t.issue_date }}</td>
+          <td>
+            {{ t.return_date }}
+            {% if t.return_date < today %}
+              <span class="badge badge-danger">Overdue</span>
+            {% endif %}
+          </td>
+          <td class="text-right">
+            <form method="post" action="{{ url_for('return_book') }}" class="inline return-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="transaction_id" value="{{ t.transaction_id }}">
+              <label class="mini-label">Actual return date</label>
+              <input type="date" name="actual_return_date" class="input input-sm" value="{{ today }}">
+              <button type="submit" class="btn btn-warning btn-sm"
+                      onclick="return confirm('Confirm return of {{ t.book_name }}?');">
+                Confirm Return
+              </button>
+            </form>
+            <div class="muted" style="margin-top:6px;">Exact return time is generated automatically on confirmation.</div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <p class="empty-title">No active transaction found</p>
+    <p class="empty-sub">Nothing is currently issued under that reference. Check the ID or try a name.</p>
+    <a class="btn btn-ghost" href="{{ url_for('issued_books') }}">View all issued books</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

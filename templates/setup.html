@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Initial Setup{% endblock %}
+{% block auth %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand has-logo keep-sub">
+      <img class="auth-logo" src="{{ url_for('static', filename='img/autolib-logo.png') }}"
+           alt="AUTOLIB">
+      <span class="brand-mark lg">A</span>
+      <h1>AUTOLIB Setup</h1>
+      <p>Create the first administrator account</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('setup') }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required minlength="3"
+               placeholder="e.g. librarian" autofocus autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required
+               placeholder="librarian@college.edu" autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6"
+               placeholder="Minimum 6 characters" autocomplete="new-password">
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input type="password" id="confirm" name="confirm" required minlength="6"
+               placeholder="Repeat the password" autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Admin Account</button>
+    </form>
+
+    <p class="auth-foot">This page is only available until the first admin account is created.</p>
+  </div>
+</div>
+{% endblock %}

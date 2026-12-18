@@ -1,0 +1,459 @@
+{
+  "name": "AUTOLIB Library Events",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "autolib/library-events",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "2a1ba1fb-a0d9-4cf0-aa42-aabb7977b372",
+      "name": "AUTOLIB Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        0
+      ],
+      "webhookId": "7d2f1736-72a3-482d-901c-aaf4ed5b022c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ROUTES = {\n  BOOK_ISSUED: 0,\n  BOOK_RETURNED: 1,\n  BOOK_OVERDUE: 2,\n  DAILY_LIBRARY_REPORT: 3,\n  BOOK_ADDED: 4,\n  STUDENT_ADDED: 5,\n};\n\nconst REQUIRED = {\n  BOOK_ADDED: ['book_id'],\n  STUDENT_ADDED: ['student_id'],\n  BOOK_ISSUED: ['student_email', 'student_name', 'student_roll_number', 'book_id', 'book_name', 'expected_return_date'],\n  BOOK_RETURNED: ['student_email', 'student_name', 'student_roll_number', 'book_id', 'book_name'],\n  BOOK_OVERDUE: ['book_id', 'student_id', 'issue_date'],\n  DAILY_LIBRARY_REPORT: ['report_date', 'total_books', 'available_books', 'issued_books', 'returned_books', 'returned_today', 'total_students', 'overdue_books'],\n};\n\nconst EMAIL = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\nconst has = (v) => v !== undefined && v !== null && String(v).trim() !== '';\nconst out = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json || {};\n  const body = (raw.body && typeof raw.body === 'object' && !Array.isArray(raw.body)) ? raw.body : raw;\n  const event = String(body.event || '').trim().toUpperCase();\n  const errors = [];\n\n  if (!Object.prototype.hasOwnProperty.call(REQUIRED, event)) {\n    errors.push(`Unknown event '${event}'.`);\n  } else {\n    for (const field of REQUIRED[event]) {\n      if (!has(body[field])) errors.push(`${field} is required.`);\n    }\n  }\n\n  if (has(body.student_email) && !EMAIL.test(String(body.student_email).trim())) {\n    errors.push('student_email must be a valid email address.');\n  }\n  if (event === 'BOOK_ISSUED' && !has(body.issue_date) && !has(body.issue_timestamp)) {\n    errors.push('issue_date or issue_timestamp is required.');\n  }\n  if (event === 'BOOK_RETURNED' && !has(body.actual_return_date) && !has(body.return_timestamp)) {\n    errors.push('actual_return_date or return_timestamp is required.');\n  }\n  if (event === 'DAILY_LIBRARY_REPORT') {\n    for (const field of REQUIRED.DAILY_LIBRARY_REPORT.slice(1)) {\n      if (typeof body[field] !== 'number' || Number.isNaN(body[field]) || body[field] < 0) {\n        errors.push(`${field} must be a non-negative number.`);\n      }\n    }\n  }\n\n  const fallbackKey = [body.book_id, body.student_id, body.issue_date].filter(has).join(':');\n  const deliveryKey = `${event}:${body.transaction_id || body.report_date || fallbackKey || 'unknown'}`;\n\n  out.push({\n    json: {\n      ...body,\n      event,\n      valid: errors.length === 0,\n      validation_errors: errors,\n      delivery_key: deliveryKey,\n      route_index: Object.prototype.hasOwnProperty.call(ROUTES, event) ? ROUTES[event] : 6,\n    },\n  });\n}\n\nreturn out;",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8ffbcf8a-d560-4a31-931e-23f371bb9126",
+      "name": "Validate & Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "99993fdc-2c5e-435f-8429-dce519a03c55",
+              "leftValue": "={{ String($json.valid) }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5a97c46b-bafb-4e49-ba0e-0ffebec033d7",
+      "name": "IF Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -420,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ae3ae606-a02b-4b4d-9906-86defec075e0",
+      "name": "Invalid Payload",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.delivery_key }}",
+        "options": {
+          "scope": "node",
+          "historySize": 10000
+        }
+      },
+      "id": "2a9c6683-39a7-48fd-a6a5-1cc86957e748",
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7cf35a05-3ea5-4355-aaa5-3b7653e5dce2",
+      "name": "Duplicate Suppressed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        60,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 7,
+        "output": "={{ $json.route_index }}",
+        "options": {}
+      },
+      "id": "72b05a12-1be9-45a5-87d7-4be027f3ae02",
+      "name": "Route Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    `Hello ${d.student_name || ''},`,\n    '',\n    'This email confirms that you have successfully borrowed a book from the college library.',\n    '',\n    'BOOK DETAILS',\n    `Book Name: ${d.book_name || ''}`,\n    `Book ID: ${d.book_id || ''}`,\n    `Author: ${d.author_name || ''}`,\n    `Category: ${d.category || ''}`,\n    '',\n    'ISSUE DETAILS',\n    `Student Roll Number: ${d.student_roll_number || ''}`,\n    `Student Name: ${d.student_name || ''}`,\n    `Department: ${d.department || ''}`,\n    `Issue Date: ${d.issue_date || ''}`,\n    `Expected Return Date: ${d.expected_return_date || ''}`,\n    '',\n    'Please ensure that the book is returned on or before the expected return date.',\n    '',\n    'Thank you for using AUTOLIB.',\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: d.student_email,\n      cc: d.librarian_cc_email || '',\n      bcc: d.librarian_bcc_email || '',\n      subject: d.email_subject || `AUTOLIB | Book Issued - ${d.book_name || d.book_id}`,\n      body: d.email_body || text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6a21f81e-7bca-4de6-b7ac-d970bc8eb249",
+      "name": "Build Issue Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    `Hello ${d.student_name || ''},`,\n    '',\n    'This email confirms that your borrowed book has been successfully returned to the college library.',\n    '',\n    'BOOK DETAILS',\n    `Book Name: ${d.book_name || ''}`,\n    `Book ID: ${d.book_id || ''}`,\n    `Author: ${d.author_name || ''}`,\n    '',\n    'STUDENT DETAILS',\n    `Student Name: ${d.student_name || ''}`,\n    `Roll Number: ${d.student_roll_number || ''}`,\n    `Department: ${d.department || ''}`,\n    '',\n    'RETURN DETAILS',\n    `Issue Date: ${d.issue_date || ''}`,\n    `Expected Return Date: ${d.expected_return_date || ''}`,\n    `Actual Return Date: ${d.actual_return_date || ''}`,\n    '',\n    'Status: RETURNED',\n    '',\n    'Thank you for using AUTOLIB.',\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: d.student_email,\n      cc: d.librarian_cc_email || '',\n      bcc: d.librarian_bcc_email || '',\n      subject: d.email_subject || `AUTOLIB | Book Returned - ${d.book_name || d.book_id}`,\n      body: d.email_body || text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "d88a046c-17b6-4e24-b670-624b25ce546c",
+      "name": "Build Return Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    'AUTOLIB overdue book notification',\n    '',\n    `Book: ${d.book_name || ''} (${d.book_id || ''})`,\n    `Student: ${d.student_name || ''} (${d.student_id || ''})`,\n    `Issue Date: ${d.issue_date || ''}`,\n    `Expected Return Date: ${d.expected_return_date || ''}`,\n    `Overdue By: ${d.overdue_days} day(s)`,\n    '',\n    'Please contact the student and arrange the return.',\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: 'shads7215@gmail.com',\n      cc: '',\n      bcc: '',\n      subject: `AUTOLIB | Overdue Book - ${d.book_name || d.book_id}`,\n      body: text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8f17bed6-4abf-412e-a34c-6212239fee6b",
+      "name": "Build Overdue Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    `AUTOLIB daily library report - ${d.report_date}`,\n    '',\n    `Total books: ${d.total_books}`,\n    `Available books: ${d.available_books}`,\n    `Issued books: ${d.issued_books}`,\n    `Returned books: ${d.returned_books}`,\n    `Returned today: ${d.returned_today}`,\n    `Total students: ${d.total_students}`,\n    `Overdue books: ${d.overdue_books}`,\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: 'shads7215@gmail.com',\n      cc: '',\n      bcc: '',\n      subject: `AUTOLIB | Daily Library Report - ${d.report_date}`,\n      body: text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "58981766-36dc-485b-b12f-febf3907def3",
+      "name": "Build Daily Report Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    'A new book has been added to AUTOLIB.',\n    '',\n    `Book Name: ${d.book_name || ''}`,\n    `Book ID: ${d.book_id || ''}`,\n    `Author: ${d.author || ''}`,\n    `ISBN: ${d.isbn || ''}`,\n    `Category: ${d.category || ''}`,\n    `Condition: ${d.condition || ''}`,\n    `Added At: ${d.added_at || ''}`,\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: 'shads7215@gmail.com',\n      cc: '',\n      bcc: '',\n      subject: `AUTOLIB | New Book Added - ${d.book_name || d.book_id}`,\n      body: text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "4ab522c6-8144-4a3d-8990-94b9716ee08a",
+      "name": "Build Book Added Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const d = item.json;\n  const text = [\n    'A new student has been registered in AUTOLIB.',\n    '',\n    `Student Name: ${d.student_name || ''}`,\n    `Roll Number: ${d.student_id || ''}`,\n    `Department: ${d.department || ''}`,\n    `Year: ${d.year || ''}`,\n    `Section: ${d.section || ''}`,\n    `Email: ${d.email || ''}`,\n    `Phone: ${d.phone || ''}`,\n    '',\n    'College Library Management System.',\n  ].join('\\n');\n\n  return {\n    json: {\n      to: 'shads7215@gmail.com',\n      cc: '',\n      bcc: '',\n      subject: `AUTOLIB | New Student Registered - ${d.student_name || d.student_id}`,\n      body: text,\n    },\n  };\n});",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "789b45b0-708c-4e57-8f20-7c5f4d0729ae",
+      "name": "Build Student Added Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c4c7f63c-37b2-4ba9-abf6-55b5e604217c",
+      "name": "Unknown Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        320,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "shaik7hashim7@gmail.com",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {
+          "ccEmail": "={{ $json.cc }}",
+          "bccEmail": "={{ $json.bcc }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "8cbc2052-b6c8-42ac-89f3-c3761030bf14",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        620,
+        -160
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {},
+      "id": "1d772d75-5a7e-4c93-9a7d-d05fc19fa15e",
+      "name": "Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "AUTOLIB Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate & Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Normalize": {
+      "main": [
+        [
+          {
+            "node": "IF Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Valid": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Route Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Duplicate Suppressed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Event": {
+      "main": [
+        [
+          {
+            "node": "Build Issue Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Return Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Overdue Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Daily Report Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Book Added Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Student Added Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unknown Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Issue Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Return Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Overdue Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Report Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Book Added Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Student Added Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "versionId": "d4fb422c-8904-44ba-9c52-a7db7dc61f80",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

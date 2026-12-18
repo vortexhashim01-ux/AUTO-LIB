@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Live overview of books, students and circulation{% endblock %}
+
+{% block content %}
+
+<!-- ============ Stat cards (each card links to its section) ============ -->
+<div class="stat-grid">
+  <a class="stat-card" href="{{ url_for('books') }}" title="Open Books">
+    <div class="stat-ico ico-navy">▤</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.total_books }}</span>
+      <span class="stat-label">Total Books</span>
+    </div>
+  </a>
+
+  <a class="stat-card" href="{{ url_for('books', availability='available') }}" title="Open available books">
+    <div class="stat-ico ico-green">✓</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.available_books }}</span>
+      <span class="stat-label">Available Books</span>
+    </div>
+  </a>
+
+  <a class="stat-card" href="{{ url_for('issued_books') }}" title="Open Issued Books">
+    <div class="stat-ico ico-blue">↗</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.issued_books }}</span>
+      <span class="stat-label">Issued Books</span>
+    </div>
+  </a>
+
+  <a class="stat-card" href="{{ url_for('students') }}" title="Open Students">
+    <div class="stat-ico ico-indigo">◉</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.total_students }}</span>
+      <span class="stat-label">Total Students</span>
+    </div>
+  </a>
+
+  <a class="stat-card" href="{{ url_for('overdue_books') }}" title="Open Overdue Books">
+    <div class="stat-ico ico-red">⚠</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.overdue }}</span>
+      <span class="stat-label">Overdue Books</span>
+    </div>
+  </a>
+
+  <a class="stat-card" href="{{ url_for('returned_books', when='today') }}" title="Show books returned today">
+    <div class="stat-ico ico-amber">↙</div>
+    <div class="stat-body">
+      <span class="stat-value">{{ stats.returned_today }}</span>
+      <span class="stat-label">Returned Today</span>
+    </div>
+  </a>
+</div>
+
+<!-- ============ Quick actions ============ -->
+<div class="panel">
+  <div class="panel-head">
+    <h2>Quick Actions</h2>
+  </div>
+  <div class="quick-actions">
+    <a class="btn btn-primary" href="{{ url_for('add_book') }}"><span class="btn-ico">+</span> Add Book</a>
+    <a class="btn btn-secondary" href="{{ url_for('add_student') }}"><span class="btn-ico">+</span> Add Student</a>
+    <a class="btn btn-success" href="{{ url_for('issue_book') }}"><span class="btn-ico">↗</span> Issue Book</a>
+    <a class="btn btn-warning" href="{{ url_for('return_book') }}"><span class="btn-ico">↙</span> Return Book</a>
+    <a class="btn btn-ghost" href="{{ url_for('daily_report') }}"><span class="btn-ico">✉</span> Send Daily Report</a>
+  </div>
+</div>
+
+<div class="two-col">
+
+  <!-- ============ Recent transactions ============ -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Recent Book Transactions</h2>
+      <a class="link" href="{{ url_for('transactions') }}">View all</a>
+    </div>
+    {% if recent_transactions %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="col-txn">Transaction</th><th>Book</th><th>Student</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in recent_transactions %}
+          <tr>
+            <td class="mono col-txn">{{ t.transaction_id }}</td>
+            <td>{{ t.book_name }}</td>
+            <td>{{ t.student_name }}</td>
+            <td>
+              {% if t.status == 'Returned' %}
+                <span class="badge badge-success">Returned</span>
+              {% elif t.return_date and t.return_date < today %}
+                <span class="badge badge-danger">Overdue</span>
+              {% else %}
+                <span class="badge badge-info">Issued</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No transactions yet</p>
+        <p class="empty-sub">Issue a book to see transactions appear here.</p>
+        <a class="btn btn-primary" href="{{ url_for('issue_book') }}">Issue a Book</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ============ Category statistics ============ -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Book Category Statistics</h2>
+    </div>
+    {% if category_stats %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Category</th><th>Total</th><th>Available</th></tr>
+        </thead>
+        <tbody>
+          {% for c in category_stats %}
+          <tr>
+            <td>{{ c.category }}</td>
+            <td><span class="badge badge-info">{{ c.total }}</span></td>
+            <td><span class="badge badge-success">{{ c.available_count or 0 }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No books registered</p>
+        <p class="empty-sub">Add books to see category statistics.</p>
+        <a class="btn btn-primary" href="{{ url_for('add_book') }}">Add a Book</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ============ Overdue ============ -->
+<div class="panel">
+  <div class="panel-head">
+    <h2>⚠ Overdue Books</h2>
+    <a class="link" href="{{ url_for('overdue_books') }}">Full overdue list</a>
+  </div>
+  {% if overdue_rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Book</th><th>Student</th><th>Issue Date</th>
+          <th>Expected Return</th><th>Days Overdue</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in overdue_rows %}
+        <tr class="row-danger">
+          <td>{{ row.book_name }} <span class="muted mono">({{ row.book_id }})</span></td>
+          <td>{{ row.student_name }} <span class="muted mono">({{ row.student_id }})</span></td>
+          <td>{{ row.issue_date }}</td>
+          <td>{{ row.return_date }}</td>
+          <td><span class="badge badge-danger">{{ row.overdue_days }} days</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty empty-ok">
+      <p class="empty-title">No overdue books</p>
+      <p class="empty-sub">All active loans are within their expected return date.</p>
+    </div>
+  {% endif %}
+</div>
+
+<div class="two-col">
+  <!-- ============ Recently added books ============ -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Recently Added Books</h2>
+      <a class="link" href="{{ url_for('books') }}">View all</a>
+    </div>
+    {% if recent_books %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Book ID</th><th>Name</th><th>Author</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for b in recent_books %}
+          <tr>
+            <td class="mono"><a class="link" href="{{ url_for('book_detail', book_id=b.book_id) }}">{{ b.book_id }}</a></td>
+            <td>{{ b.name }}</td>
+            <td>{{ b.author }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if b.available else 'badge-warning' }}">
+                {{ 'Available' if b.available else 'Unavailable' }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No books yet</p>
+        <p class="empty-sub">Start building your library collection.</p>
+        <a class="btn btn-primary" href="{{ url_for('add_book') }}">Add a Book</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ============ Recently returned ============ -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Recently Returned</h2>
+      <a class="link" href="{{ url_for('returned_books') }}">View all</a>
+    </div>
+    {% if recent_returned %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Book</th><th>Student</th><th>Returned On</th></tr></thead>
+        <tbody>
+          {% for t in recent_returned %}
+          <tr>
+            <td>{{ t.book_name }}</td>
+            <td>{{ t.student_name }}</td>
+            <td>{{ t.actual_return_date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No returns recorded</p>
+        <p class="empty-sub">Returned books will be listed here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ============ Library Activity analytics (new, read-only) ============ -->
+<section class="panel analytics-panel" id="analytics" aria-labelledby="ana-title">
+  <div class="ana-head">
+    <div class="ana-head-main">
+      <h2 class="ana-title" id="ana-title">Library Activity</h2>
+      <p class="ana-sub">Issues and returns over time &middot;
+        <span id="ana-range-label">Last 7 days</span></p>
+    </div>
+
+    <div class="ana-controls">
+      <div class="ana-ranges" role="group" aria-label="Select analytics period">
+        <button type="button" class="ana-range" data-range="today"
+                aria-pressed="false">Today</button>
+        <button type="button" class="ana-range is-active" data-range="7d"
+                aria-pressed="true">Last 7 Days</button>
+        <button type="button" class="ana-range" data-range="30d"
+                aria-pressed="false">Last 30 Days</button>
+        <button type="button" class="ana-range" data-range="custom"
+                aria-pressed="false">Custom</button>
+      </div>
+
+      <div class="ana-custom" id="ana-custom">
+        <label for="ana-from">From</label>
+        <input type="date" id="ana-from" aria-label="Analytics start date">
+        <span class="ana-sep" aria-hidden="true">&ndash;</span>
+        <label for="ana-to">To</label>
+        <input type="date" id="ana-to" aria-label="Analytics end date">
+      </div>
+    </div>
+  </div>
+
+  <p class="ana-msg" id="ana-msg" role="alert"></p>
+
+  <!-- Range summary: count + change vs the previous equal-length period -->
+  <div class="ana-summary" id="ana-summary">
+    <div class="ana-chip">
+      <span class="ana-chip-label">Total Issued</span>
+      <span class="ana-chip-row">
+        <span class="ana-chip-value" id="ana-total-issued">0</span>
+        <span class="ana-chip-delta" id="ana-delta-issued"></span>
+      </span>
+    </div>
+    <div class="ana-chip">
+      <span class="ana-chip-label">Total Returned</span>
+      <span class="ana-chip-row">
+        <span class="ana-chip-value" id="ana-total-returned">0</span>
+        <span class="ana-chip-delta" id="ana-delta-returned"></span>
+      </span>
+    </div>
+    <div class="ana-chip">
+      <span class="ana-chip-label">Currently Pending</span>
+      <span class="ana-chip-row">
+        <span class="ana-chip-value" id="ana-total-pending">0</span>
+        <span class="ana-chip-delta" id="ana-delta-pending"></span>
+      </span>
+    </div>
+    <div class="ana-chip">
+      <span class="ana-chip-label">Overdue</span>
+      <span class="ana-chip-row">
+        <span class="ana-chip-value" id="ana-total-overdue">0</span>
+        <span class="ana-chip-delta" id="ana-delta-overdue"></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="ana-grid">
+    <div class="ana-card ana-wide" id="ana-card-issued">
+      <div class="ana-card-head">
+        <span class="ana-card-title">Issued vs Returned</span>
+        <span class="ana-card-note">Books per time bucket</span>
+      </div>
+      <div class="ana-canvas-wrap">
+        <canvas id="ana-chart-issued" role="img"
+                aria-label="Grouped bar chart of books issued and returned"></canvas>
+        <p class="ana-empty">No activity for this period</p>
+      </div>
+    </div>
+
+    <div class="ana-card" id="ana-card-trend">
+      <div class="ana-card-head">
+        <span class="ana-card-title">Issue Trend</span>
+        <span class="ana-card-note">Issued over time</span>
+      </div>
+      <div class="ana-canvas-wrap">
+        <canvas id="ana-chart-trend" role="img"
+                aria-label="Line chart of books issued over time"></canvas>
+        <p class="ana-empty">No activity for this period</p>
+      </div>
+    </div>
+
+    <div class="ana-card" id="ana-card-status">
+      <div class="ana-card-head">
+        <span class="ana-card-title">Current Book Status</span>
+        <span class="ana-card-note">Live snapshot</span>
+      </div>
+      <div class="ana-canvas-wrap ana-doughnut">
+        <canvas id="ana-chart-status" role="img"
+                aria-label="Doughnut chart of available, issued and overdue books"></canvas>
+      </div>
+    </div>
+
+    <div class="ana-card ana-wide" id="ana-card-top">
+      <div class="ana-card-head">
+        <span class="ana-card-title">Top Issued Books</span>
+        <span class="ana-card-note">Most issued in this period</span>
+      </div>
+      <div class="ana-canvas-wrap">
+        <canvas id="ana-chart-top" role="img"
+                aria-label="Horizontal bar chart of the top issued books"></canvas>
+        <p class="ana-empty">No activity for this period</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Chart.js (pinned) + the analytics module (additive, read-only) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+
+{% endblock %}

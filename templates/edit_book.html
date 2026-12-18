@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Edit Book{% endblock %}
+{% block page_title %}Edit Book{% endblock %}
+{% block page_subtitle %}Update this book's details{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>Edit Book — {{ book.book_id }}</h2>
+    <a class="link" href="{{ url_for('books') }}">← Back to books</a>
+  </div>
+
+  <form method="post" action="{{ url_for('edit_book', book_id=book.book_id) }}" class="form grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field">
+      <label for="book_id">Book ID <span class="req">*</span></label>
+      <input type="text" id="book_id" name="book_id" required
+             value="{{ form.get('book_id', book.book_id) }}">
+      <small class="hint">Must be unique. Changing it also updates linked transactions.</small>
+    </div>
+
+    <div class="field">
+      <label for="name">Book Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" required
+             value="{{ form.get('name', book.name) }}">
+    </div>
+
+    <div class="field">
+      <label for="author">Author Name <span class="req">*</span></label>
+      <input type="text" id="author" name="author" required
+             value="{{ form.get('author', book.author) }}">
+    </div>
+
+    <div class="field">
+      <label for="isbn">ISBN Number</label>
+      <input type="text" id="isbn" name="isbn"
+             value="{{ form.get('isbn', book.isbn) }}">
+    </div>
+
+    <div class="field">
+      <label for="category">Book Category <span class="req">*</span></label>
+      <select id="category" name="category" required>
+        <option value="">Select a category</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if form.get('category', book.category) == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Book Condition <span class="req">*</span></label>
+      <div class="radio-row">
+        {% for cond in conditions %}
+        <label class="radio-pill">
+          <input type="radio" name="condition" value="{{ cond }}"
+                 {{ 'checked' if form.get('condition', book.condition) == cond }}>
+          <span>{{ cond }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field field-full">
+      <label class="checkbox-line">
+        <input type="checkbox" name="available" value="1"
+               {{ 'checked' if form.get('available', book.available) }}>
+        <span>Available status — book is on the shelf and can be issued</span>
+      </label>
+    </div>
+
+    <div class="field field-full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4">{{ form.get('description', book.description) }}</textarea>
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('books') }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">Update Book</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

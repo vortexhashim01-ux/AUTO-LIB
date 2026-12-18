@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+{% block page_title %}Edit Student{% endblock %}
+{% block page_subtitle %}Update this student's details{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>Edit Student — {{ student.student_id }}</h2>
+    <a class="link" href="{{ url_for('students') }}">← Back to students</a>
+  </div>
+
+  <form method="post" action="{{ url_for('edit_student', student_id=student.student_id) }}" class="form grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field">
+      <label for="student_id">Student ID <span class="req">*</span></label>
+      <input type="text" id="student_id" name="student_id" required
+             value="{{ form.get('student_id', student.student_id) }}">
+      <small class="hint">Changing it also updates linked transactions.</small>
+    </div>
+
+    <div class="field">
+      <label for="name">Student Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" required
+             value="{{ form.get('name', student.name) }}">
+    </div>
+
+    <div class="field">
+      <label for="department">Department <span class="req">*</span></label>
+      <select id="department" name="department" required>
+        <option value="">Select department</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {{ 'selected' if form.get('department', student.department) == d }}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="year">Year <span class="req">*</span></label>
+      <select id="year" name="year" required>
+        <option value="">Select year</option>
+        {% for y in years %}
+          <option value="{{ y }}" {{ 'selected' if form.get('year', student.year) == y }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="section">Section <span class="req">*</span></label>
+      <select id="section" name="section" required>
+        <option value="">Select section</option>
+        {% for s in sections %}
+          <option value="{{ s }}" {{ 'selected' if form.get('section', student.section) == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email"
+             value="{{ form.get('email', student.email) }}">
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" name="phone"
+             value="{{ form.get('phone', student.phone) }}">
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('students') }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">Update Student</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

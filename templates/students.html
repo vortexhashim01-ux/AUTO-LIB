@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block page_subtitle %}Registered borrowers and their status{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2>All Students <span class="badge badge-info">{{ total }}</span></h2>
+    <div class="head-actions">
+      {% set download_section = 'students' %}
+      {% set download_section_title = 'all student records' %}
+      {% include '_download_menu.html' %}
+      {% set bulk_section = 'students' %}
+      {% include '_bulk_toolbar.html' %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('imports.import_section', section='students') }}">Import Students</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('add_student') }}">+ Add Student</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ search }}" class="input"
+           placeholder="Search by name, student ID or email...">
+
+    <select name="department" class="input select">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+        <option value="{{ d }}" {{ 'selected' if d == department }}>{{ d }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('students') }}">Reset</a>
+  </form>
+
+  {% if students %}
+  <div class="table-wrap">
+    <table class="table" data-bulk-section="students">
+      <thead>
+        <tr>
+          <th class="select-cell"><input type="checkbox" class="row-select-all"
+                aria-label="Select all students on this page"></th>
+          <th>Student ID</th>
+          <th>Student Name</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="select-cell">
+            <input type="checkbox" class="row-select" value="{{ s.student_id }}"
+                   data-label="{{ s.student_id }} — {{ s.name }}"
+                   aria-label="Select student {{ s.student_id }}">
+          </td>
+          <td class="mono"><a class="link" href="{{ url_for('student_detail', student_id=s.student_id) }}">{{ s.student_id }}</a></td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.department }}</td>
+          <td>{{ s.year }} - {{ s.section }}</td>
+          <td>{{ s.email or '—' }}</td>
+          <td>
+            <span class="badge {{ 'badge-success' if s.active else 'badge-muted' }}">
+              {{ 'Active' if s.active else 'Deactivated' }}
+            </span>
+          </td>
+          <td class="text-right actions">
+            <a class="btn btn-ghost btn-xs" href="{{ url_for('student_detail', student_id=s.student_id) }}">History</a>
+            <a class="btn btn-secondary btn-xs" href="{{ url_for('edit_student', student_id=s.student_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_student', student_id=s.student_id) }}"
+                  class="inline" onsubmit="return confirm('Delete student {{ s.student_id }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-danger btn-xs">
+                <svg class="trash-ico" width="12" height="12" viewBox="0 0 24 24"
+                     aria-hidden="true" focusable="false">
+                  <path d="M4 7h16M9.5 7V4.8h5V7M6.4 7l.8 12.2h9.6L17.6 7M10.2 10.6v5.4M13.8 10.6v5.4"
+                        fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include '_pagination.html' %}
+
+  {% else %}
+  <div class="empty">
+    <p class="empty-title">No students found</p>
+    <p class="empty-sub">
+      {% if search or department %}
+        No records match your search. Try clearing the filters.
+      {% else %}
+        Register students so they can borrow books.
+      {% endif %}
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('add_student') }}">+ Add Student</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

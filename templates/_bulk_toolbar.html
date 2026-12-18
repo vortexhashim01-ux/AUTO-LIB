@@ -1,0 +1,19 @@
+<div class="bulk-tools">
+  <button type="button" class="btn btn-danger btn-sm bulk-delete"
+          data-section="{{ bulk_section }}"
+          data-action="{{ url_for('records.delete_records') }}"
+          data-csrf="{{ csrf_token }}"
+          title="Delete the selected records"
+          disabled>
+    <svg class="trash-ico" width="13" height="13" viewBox="0 0 24 24"
+         aria-hidden="true" focusable="false">
+      <path d="M4 7h16M9.5 7V4.8h5V7M6.4 7l.8 12.2h9.6L17.6 7M10.2 10.6v5.4M13.8 10.6v5.4"
+            fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Delete Selected</span>
+    <span class="bulk-count" hidden></span>
+  </button>
+  <span class="bulk-summary" data-section="{{ bulk_section }}"
+        aria-live="polite" hidden></span>
+</div>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AUTOLIB{% endblock %} | AUTOLIB</title>
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%237e1d3c'/%3E%3Ctext x='32' y='44' font-family='Arial,Helvetica,sans-serif' font-size='35' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/export.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/delete.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">
+  <!-- Apply the saved theme before first paint so there is no flash -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('autolib-theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) { /* localStorage unavailable - keep default theme */ }
+    })();
+  </script>
+</head>
+<body>
+
+{% if admin %}
+<div class="app-shell">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/autolib-logo-white.png') }}"
+           alt="AUTOLIB">
+      <span class="brand-mark">A</span>
+      <div class="brand-text">
+        <strong>AUTOLIB</strong>
+        <small>Library Automation</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <p class="nav-label">Overview</p>
+      <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}">
+        <span class="nav-ico">▦</span> Dashboard
+      </a>
+
+      <p class="nav-label">Library</p>
+      <a href="{{ url_for('books') }}" class="nav-link {{ 'active' if request.endpoint in ('books','add_book','edit_book','book_detail') }}">
+        <span class="nav-ico">▤</span> Books
+      </a>
+      <a href="{{ url_for('students') }}" class="nav-link {{ 'active' if request.endpoint in ('students','add_student','edit_student','student_detail') }}">
+        <span class="nav-ico">◉</span> Students
+      </a>
+
+      <p class="nav-label">Circulation</p>
+      <a href="{{ url_for('issue_book') }}" class="nav-link {{ 'active' if request.endpoint == 'issue_book' }}">
+        <span class="nav-ico">↗</span> Issue Book
+      </a>
+      <a href="{{ url_for('issued_books') }}" class="nav-link {{ 'active' if request.endpoint == 'issued_books' }}">
+        <span class="nav-ico">▧</span> Issued Books
+      </a>
+      <a href="{{ url_for('return_book') }}" class="nav-link {{ 'active' if request.endpoint == 'return_book' }}">
+        <span class="nav-ico">↙</span> Return Book
+      </a>
+      <a href="{{ url_for('returned_books') }}" class="nav-link {{ 'active' if request.endpoint == 'returned_books' }}">
+        <span class="nav-ico">✓</span> Returned Books
+      </a>
+      <a href="{{ url_for('overdue_books') }}" class="nav-link {{ 'active' if request.endpoint == 'overdue_books' }}">
+        <span class="nav-ico">⚠</span> Overdue Books
+      </a>
+
+      <p class="nav-label">Session</p>
+      <a href="{{ url_for('logout') }}" class="nav-link">
+        <span class="nav-ico">⏻</span> Logout
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="dot {{ 'dot-on' if n8n_enabled else 'dot-off' }}"></span>
+      {{ 'n8n connected' if n8n_enabled else 'n8n not configured' }}
+    </div>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Menu">☰</button>
+      <span class="topbar-brand">
+        <img class="topbar-logo" src="{{ url_for('static', filename='img/autolib-logo.png') }}"
+             alt="AUTOLIB">
+      </span>
+      <div class="topbar-heading">
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="topbar-sub">{% block page_subtitle %}Overview of your library{% endblock %}</div>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle"
+              aria-label="Switch between light and dark theme"
+              title="Toggle light / dark theme">
+        <span class="theme-ico theme-ico-sun">☀</span>
+        <span class="theme-ico theme-ico-moon">☾</span>
+      </button>
+      <div class="topbar-user">
+        <span class="avatar">{{ admin.username[:1]|upper }}</span>
+        <div class="topbar-user-meta">
+          <strong>{{ admin.username }}</strong>
+          <small>Librarian</small>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block auth %}{% endblock %}
+{% endif %}
+
+<script>
+  // Theme toggle - works on every page and remembers the choice in
+  // localStorage so it survives refreshes and re-logins.
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme') === 'dark'
+        ? 'dark' : 'light';
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('autolib-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+<script>
+  // Form safety: prevent duplicate submissions and show a loading state.
+  // A double-click on Save / Issue / Return could otherwise create two
+  // transactions.  Listened for in the bubble phase so an inline
+  // onsubmit="return confirm(...)" that the librarian cancels has already
+  // run and set defaultPrevented - in that case nothing is locked.
+  (function () {
+    function unlock(form) {
+      var buttons = form.querySelectorAll('button.is-loading[disabled]');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = false;
+        buttons[i].classList.remove('is-loading');
+        buttons[i].removeAttribute('aria-busy');
+      }
+    }
+
+    document.addEventListener('submit', function (ev) {
+      if (ev.defaultPrevented) return;          // confirm() was cancelled
+      var form = ev.target;
+      if (!form || form.tagName !== 'FORM') return;
+      var buttons = form.querySelectorAll('button[type="submit"], button:not([type])');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        buttons[i].classList.add('is-loading');
+        buttons[i].setAttribute('aria-busy', 'true');
+      }
+    });
+
+    // Restore buttons when a form is brought back from the back/forward
+    // cache, otherwise a restored page would show permanently dead buttons.
+    window.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      var forms = document.querySelectorAll('form');
+      for (var i = 0; i < forms.length; i++) unlock(forms[i]);
+    });
+  })();
+</script>
+
+<script src="{{ url_for('static', filename='js/bulk-delete.js') }}" defer></script>
+
+</body>
+</html>

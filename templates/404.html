@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Not Found{% endblock %}
+{% block page_title %}Page Not Found{% endblock %}
+{% block page_subtitle %}The page could not be found{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="empty">
+    <p class="empty-title">404 — Page Not Found</p>
+    <p class="empty-sub">The page you are looking for does not exist or has been moved.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}Issue Book{% endblock %}
+{% block page_title %}Issue Book{% endblock %}
+{% block page_subtitle %}Assign an available book to a student{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>Issue a Book</h2>
+    <a class="link" href="{{ url_for('issued_books') }}">View issued books</a>
+  </div>
+
+  {% if not books %}
+    <div class="empty">
+      <p class="empty-title">No available books</p>
+      <p class="empty-sub">All books are currently issued or the library has no books yet.</p>
+      <a class="btn btn-primary" href="{{ url_for('add_book') }}">+ Add Book</a>
+    </div>
+  {% else %}
+  <form method="post" action="{{ url_for('issue_book') }}" class="form grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <!-- ================= Student Information ================= -->
+    <p class="form-section">Student Information</p>
+
+    <div class="field">
+      <label for="student_roll">Student Roll Number <span class="req">*</span></label>
+      <input type="text" id="student_roll" name="student_roll" required
+             list="roll-list" autocomplete="off"
+             placeholder="Enter student roll number"
+             value="{{ form.get('student_roll', '') }}">
+      <datalist id="roll-list">
+        {% for s in students %}
+          <option value="{{ s.student_id }}">{{ s.student_id }} — {{ s.name }}</option>
+        {% endfor %}
+      </datalist>
+      <small class="hint">Type it in directly, or pick a saved student — choosing one fills the details below automatically.</small>
+    </div>
+
+    <div class="field">
+      <label>&nbsp;</label>
+      <button type="submit" name="find_student" value="1" formnovalidate
+              class="btn btn-secondary">Find Existing Student</button>
+      <small class="hint">Optional: fills the details below only when the roll number already exists.</small>
+    </div>
+
+    <div class="field">
+      <label for="student_name">Student Name <span class="req">*</span></label>
+      <input type="text" id="student_name" name="student_name" required
+             placeholder="Enter student name"
+             value="{{ form.get('student_name', '') }}">
+    </div>
+
+    <div class="field">
+      <label for="department">Department <span class="req">*</span></label>
+      <select id="department" name="department" required>
+        <option value="">Select department</option>
+        {% for d in departments %}
+          <option value="{{ d }}"
+                  {{ 'selected' if form.get('department') == d }}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="year">Year</label>
+      <input type="text" id="year" name="year"
+             placeholder="Enter year"
+             value="{{ form.get('year', '') }}">
+    </div>
+
+    <div class="field">
+      <label for="section">Section</label>
+      <input type="text" id="section" name="section"
+             placeholder="Enter section"
+             value="{{ form.get('section', '') }}">
+    </div>
+
+    <div class="field field-full">
+      <label for="student_email">Student Email Address</label>
+      <input type="text" id="student_email" name="student_email"
+             placeholder="Enter student email address"
+             value="{{ form.get('student_email', '') }}">
+      {% if student and not student.email %}
+        <small class="hint">This student has no email address on record, so no notification can be sent.</small>
+      {% else %}
+        <small class="hint">The notification email is sent to this address (TO), with the librarian copied in CC/BCC.</small>
+      {% endif %}
+    </div>
+
+    <!-- ================= Book Information ================= -->
+    <p class="form-section">Book Information</p>
+
+    <div class="field">
+      <label for="book_id">Book ID <span class="req">*</span></label>
+      <select id="book_id" name="book_id" required>
+        <option value="">— Choose an available book —</option>
+        <option value="__find__" {{ 'selected' if form.get('book_id') == '__find__' }}>Find Existing Book</option>
+        {% set available_ids = books | map(attribute='book_id') | list %}
+        {% for b in books %}
+          <option value="{{ b.book_id }}"
+                  {{ 'selected' if form.get('book_id') == b.book_id }}>
+            {{ b.name }} ({{ b.book_id }}) — {{ b.author }}
+          </option>
+        {% endfor %}
+        {% if book and book.book_id not in available_ids %}
+          <option value="{{ book.book_id }}"
+                  {{ 'selected' if form.get('book_id') == book.book_id }}>
+            {{ book.name }} ({{ book.book_id }}) — {{ book.author }} — Unavailable
+          </option>
+        {% endif %}
+      </select>
+      <small class="hint">Only available books are listed. Unavailable books cannot be issued. Choose "Find Existing Book" to look one up by ID or name.</small>
+    </div>
+
+    <div class="field">
+      <label for="book_name">Book Name</label>
+      <input type="text" id="book_name" name="book_name"
+             placeholder="Enter book name"
+             value="{{ form.get('book_name', '') if form_submitted else (form.get('book_name') or (book.name if book else '')) }}">
+    </div>
+
+    <div class="field">
+      <label for="book_author">Author Name</label>
+      <input type="text" id="book_author" name="book_author"
+             placeholder="Enter author name"
+             value="{{ form.get('book_author', '') if form_submitted else (form.get('book_author') or (book.author if book else '')) }}">
+    </div>
+
+    <div class="field">
+      <label for="book_category">Book Category</label>
+      <input type="text" id="book_category" name="book_category" list="category-list"
+             placeholder="Enter book category"
+             value="{{ form.get('book_category', '') if form_submitted else (form.get('book_category') or (book.category if book else '')) }}">
+      <datalist id="category-list">
+        {% for c in categories %}<option value="{{ c }}"></option>{% endfor %}
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label for="book_search">Find Existing Book</label>
+      <input type="text" id="book_search" name="book_search" autocomplete="off"
+             list="book-search-list"
+             placeholder="Search by Book ID or Book Name"
+             value="{{ form.get('book_search', '') }}">
+      <datalist id="book-search-list">
+        {% for b in all_books %}
+          <option value="{{ b.book_id }}">{{ b.name }} — {{ b.author }}</option>
+        {% endfor %}
+      </datalist>
+      <small class="hint">Optional. Loads an existing book into the editable fields above.</small>
+    </div>
+
+    <div class="field">
+      <label>&nbsp;</label>
+      <button type="submit" name="find_book" value="1" formnovalidate
+              class="btn btn-secondary">Find Existing Book</button>
+      <small class="hint">If no book matches, the search text is used as the Book ID of a new book when you confirm.</small>
+    </div>
+
+    <!-- ================= Issue Information ================= -->
+    <p class="form-section">Issue Information</p>
+
+    <div class="field">
+      <label for="issue_date">Issue Date <span class="req">*</span></label>
+      <input type="date" id="issue_date" name="issue_date" required
+             min="{{ today }}" value="{{ form.get('issue_date', today) }}">
+    </div>
+
+    <div class="field">
+      <label for="return_date">Expected Return Date <span class="req">*</span></label>
+      <input type="date" id="return_date" name="return_date" required
+             value="{{ form.get('return_date', '') }}">
+      <small class="hint">Default loan period is {{ 14 }} days.</small>
+    </div>
+
+    <div class="field field-full">
+      <label for="issue_time">Exact Issue Time</label>
+      <input type="text" id="issue_time" name="issue_time" readonly
+             value="{{ issue_time_display }}">
+      <small class="hint">Generated automatically by the backend in Asia/Kolkata (IST) when you confirm — it cannot be edited.</small>
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('issued_books') }}">Cancel</a>
+      <button type="submit" class="btn btn-success">Confirm Issue</button>
+    </div>
+  </form>
+
+  <!-- Auto-fill Book Name / Author / Category when a book is picked from
+       the dropdown (the fields stay fully editable afterwards). -->
+  <script>
+    (function () {
+      var sel = document.getElementById('book_id');
+      var nameF = document.getElementById('book_name');
+      var authF = document.getElementById('book_author');
+      var catF  = document.getElementById('book_category');
+      var findF = document.getElementById('book_search');
+      if (!sel || !nameF || !authF || !catF) return;
+
+      var catalogue = {
+        {% for b in books %}
+        {{ b.book_id|tojson }}: { name: {{ b.name|tojson }},
+                                  author: {{ b.author|tojson }},
+                                  category: {{ b.category|tojson }} },
+        {% endfor %}
+        {% if book and book.book_id not in (books | map(attribute='book_id') | list) %}
+        {{ book.book_id|tojson }}: { name: {{ book.name|tojson }},
+                                     author: {{ book.author|tojson }},
+                                     category: {{ book.category|tojson }} },
+        {% endif %}
+      };
+
+      sel.addEventListener('change', function () {
+        var rec = catalogue[sel.value];
+        if (!rec) return;                       /* "Find Existing Book" etc. */
+        nameF.value = rec.name;
+        authF.value = rec.author;
+        catF.value  = rec.category;
+      });
+
+      if (findF) {
+        findF.addEventListener('input', function () {
+          if (findF.value.trim() !== '') {
+            sel.value = '__find__';
+          } else if (sel.value === '__find__') {
+            sel.value = '';
+          }
+        });
+      }
+    })();
+  </script>
+
+  <!-- Auto-fill the student fields when a saved student is chosen from the
+       roll-number list (or when a saved roll number is typed exactly).
+       Manual entry is unchanged: nothing is filled unless the roll matches
+       an existing active student, and every field stays editable. -->
+  <script>
+    (function () {
+      var rollF  = document.getElementById('student_roll');
+      var nameF  = document.getElementById('student_name');
+      var deptF  = document.getElementById('department');
+      var yearF  = document.getElementById('year');
+      var secF   = document.getElementById('section');
+      var emailF = document.getElementById('student_email');
+      if (!rollF || !nameF || !deptF || !yearF || !secF || !emailF) return;
+
+      var students = {
+        {% for s in students %}
+        {{ s.student_id|tojson }}: {
+          name: {{ (s.name or '')|tojson }},
+          department: {{ (s.department or '')|tojson }},
+          year: {{ (s.year or '')|tojson }},
+          section: {{ (s.section or '')|tojson }},
+          email: {{ (s.email or '')|tojson }}
+        },
+        {% endfor %}
+      };
+
+      function findStudent(value) {
+        var key = (value || '').trim().toLowerCase();
+        if (!key) return null;
+        var ids = Object.keys(students);
+        for (var i = 0; i < ids.length; i++) {
+          if (ids[i].toLowerCase() === key) {
+            return { id: ids[i], record: students[ids[i]] };
+          }
+        }
+        return null;
+      }
+
+      function setDepartment(value) {
+        deptF.value = value || '';
+        if (value && deptF.value !== value) {
+          var opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = value;
+          deptF.appendChild(opt);
+          deptF.value = value;
+        }
+      }
+
+      var lastFilled = null;
+
+      function applyStudent(found) {
+        var rec = found.record;
+        nameF.value = rec.name;
+        setDepartment(rec.department);
+        yearF.value = rec.year;
+        secF.value = rec.section;
+        emailF.value = rec.email;
+        lastFilled = {
+          name: rec.name,
+          department: rec.department,
+          year: rec.year,
+          section: rec.section,
+          email: rec.email
+        };
+      }
+
+      function clearLastFilled() {
+        if (!lastFilled) return;
+        if (nameF.value === lastFilled.name) nameF.value = '';
+        if (deptF.value === lastFilled.department) deptF.value = '';
+        if (yearF.value === lastFilled.year) yearF.value = '';
+        if (secF.value === lastFilled.section) secF.value = '';
+        if (emailF.value === lastFilled.email) emailF.value = '';
+        lastFilled = null;
+      }
+
+      function fillFromRoll() {
+        var found = findStudent(rollF.value);
+        if (!found) return;
+        if (rollF.value !== found.id) rollF.value = found.id;
+        applyStudent(found);
+      }
+
+      rollF.addEventListener('input', fillFromRoll);
+      rollF.addEventListener('change', function () {
+        fillFromRoll();
+        if (!findStudent(rollF.value)) clearLastFilled();
+      });
+    })();
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

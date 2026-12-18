@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Student Details{% endblock %}
+{% block page_title %}Student Details{% endblock %}
+{% block page_subtitle %}Profile and borrowing history{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>{{ student.name }}</h2>
+      <a class="link" href="{{ url_for('students') }}">← Back to students</a>
+    </div>
+
+    <dl class="detail-list">
+      <div><dt>Student ID</dt><dd class="mono">{{ student.student_id }}</dd></div>
+      <div><dt>Student Name</dt><dd>{{ student.name }}</dd></div>
+      <div><dt>Department</dt><dd>{{ student.department }}</dd></div>
+      <div><dt>Year &amp; Section</dt><dd>{{ student.year }} - Section {{ student.section }}</dd></div>
+      <div><dt>Email</dt><dd>{{ student.email or '—' }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ student.phone or '—' }}</dd></div>
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <span class="badge {{ 'badge-success' if student.active else 'badge-muted' }}">
+            {{ 'Active' if student.active else 'Deactivated' }}
+          </span>
+        </dd>
+      </div>
+      <div><dt>Registered</dt><dd>{{ student.created_at }}</dd></div>
+      <div><dt>Active Loans</dt><dd><span class="badge badge-info">{{ active_count }}</span></dd></div>
+    </dl>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('edit_student', student_id=student.student_id) }}">Edit Student</a>
+      <a class="btn btn-success" href="{{ url_for('issue_book', student=student.student_id) }}">Issue a Book</a>
+      <form method="post" action="{{ url_for('delete_student', student_id=student.student_id) }}"
+            class="inline" onsubmit="return confirm('Delete this student?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-danger">Delete Student</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Borrowing History</h2>
+    </div>
+    {% if history %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Transaction</th><th>Book</th><th>Issued</th>
+            <th>Due</th><th>Returned</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in history %}
+          <tr>
+            <td class="mono">{{ t.transaction_id }}</td>
+            <td>
+              <a class="link" href="{{ url_for('book_detail', book_id=t.book_id) }}">{{ t.book_name }}</a>
+              <span class="muted mono">({{ t.book_id }})</span>
+            </td>
+            <td>{{ t.issue_date }}</td>
+            <td>{{ t.return_date }}</td>
+            <td>{{ t.actual_return_date or '—' }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if t.status == 'Returned' else 'badge-info' }}">
+                {{ t.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No borrowing history</p>
+        <p class="empty-sub">This student has not borrowed any books yet.</p>
+        <a class="btn btn-primary" href="{{ url_for('issue_book', student=student.student_id) }}">Issue a Book</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

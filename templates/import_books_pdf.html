@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Import Books from PDF{% endblock %}
+{% block page_title %}Import Books from PDF{% endblock %}
+{% block page_subtitle %}Extract inventory records from a PDF{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>Import Books from PDF</h2>
+    <a class="link" href="{{ url_for('books') }}">← Back to books</a>
+  </div>
+
+  {% if records is none %}
+  <!-- ==================== 1. Upload ==================== -->
+  <p class="section-note">
+    Upload the college library's existing book inventory PDF. The records are
+    extracted and shown as a preview first &mdash; nothing is saved to the
+    database until you review, edit and confirm them below.
+  </p>
+
+  <form method="post" action="{{ url_for('import_books_pdf') }}"
+        class="form grid-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field field-full">
+      <label for="pdf_file">Inventory PDF <span class="req">*</span></label>
+      <input type="file" id="pdf_file" name="pdf_file"
+             accept="application/pdf,.pdf" required>
+      <small class="hint">
+        Multi-page PDFs are supported. pdfplumber reads the tables and text of
+        every page; missing information is reported as missing and is never
+        invented. Book ID, Title and Author are required for each record.
+      </small>
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('books') }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">Extract &amp; Preview</button>
+    </div>
+  </form>
+
+  {% else %}
+  <!-- ==================== 2. Preview & confirm ==================== -->
+  <p class="section-note">
+    <strong>{{ records|length }}</strong> record(s) extracted from
+    <strong>{{ filename }}</strong>. Edit any incorrect cell directly in the
+    table. Duplicate and invalid rows are unchecked &mdash; tick
+    <strong>Import</strong> to include them after fixing them.
+    {% if records and records[0].get('page') %}
+      Extracted from page {{ records[0]['page'] }}–{{ records[-1]['page'] }}.
+    {% endif %}
+  </p>
+
+  {% for w in warnings %}
+    <p class="import-note">{{ w }}</p>
+  {% endfor %}
+
+  <form method="post" action="{{ url_for('confirm_books_import') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="row_count" value="{{ records|length }}">
+
+    <div class="table-wrap">
+      <table class="table preview-table">
+        <thead>
+          <tr>
+            <th>Import</th>
+            <th>Book ID / Accession</th>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Publisher</th>
+            <th>Edition</th>
+            <th>ISBN</th>
+            <th>Category / Subject</th>
+            <th>Department</th>
+            <th>Qty</th>
+            <th>Page</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr class="{{ 'row-danger' if r.status == 'invalid' else ('row-warning' if r.status == 'duplicate' else '') }}">
+            <td>
+              <input type="checkbox" name="row_{{ loop.index0 }}_include"
+                     {{ 'checked' if r.status == 'ok' }}
+                     title="Include this row in the import">
+            </td>
+            <td><input type="text" name="row_{{ loop.index0 }}_book_id"
+                       value="{{ r.book_id }}" placeholder="required"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_name"
+                       value="{{ r.name }}" placeholder="required"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_author"
+                       value="{{ r.author }}" placeholder="required"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_publisher"
+                       value="{{ r.publisher }}" placeholder="—"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_edition"
+                       value="{{ r.edition }}" placeholder="—"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_isbn"
+                       value="{{ r.isbn }}" placeholder="—"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_category"
+                       value="{{ r.category }}" list="category-list"
+                       placeholder="Other"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_department"
+                       value="{{ r.department }}" list="department-list"
+                       placeholder="—"></td>
+            <td><input type="text" name="row_{{ loop.index0 }}_quantity"
+                       value="{{ r.quantity }}" placeholder="1"
+                       class="qty-input"></td>
+            <td class="mono">{{ r.page }}</td>
+            <td class="status-cell">
+              {% if r.status == 'invalid' %}
+                <span class="badge badge-danger">Invalid</span>
+                <small class="hint">{{ r.status_detail }}</small>
+              {% elif r.status == 'duplicate' %}
+                <span class="badge badge-warning">Duplicate</span>
+                <small class="hint">{{ r.status_detail }}</small>
+              {% else %}
+                <span class="badge badge-success">OK</span>
+              {% endif %}
+              {% if r.missing_optional_labels %}
+                <small class="hint">Missing: {{ r.missing_optional_labels|join(', ') }}</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <datalist id="category-list">
+      {% for c in categories %}<option value="{{ c }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="department-list">
+      {% for d in departments %}<option value="{{ d }}"></option>{% endfor %}
+    </datalist>
+
+    <p class="import-note">
+      Nothing is saved until you confirm. On confirmation all selected rows are
+      inserted in one database transaction &mdash; duplicate Book IDs or ISBNs
+      (already in the library or repeated in this PDF) are skipped and reported,
+      never overwritten. New books become searchable immediately and the
+      dashboard totals refresh automatically.
+    </p>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('books') }}">Cancel</a>
+      <button type="submit" class="btn btn-success">Confirm Import</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

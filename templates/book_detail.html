@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Book Details{% endblock %}
+{% block page_title %}Book Details{% endblock %}
+{% block page_subtitle %}Full record and borrowing history{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>{{ book.name }}</h2>
+      <a class="link" href="{{ url_for('books') }}">← Back to books</a>
+    </div>
+
+    <dl class="detail-list">
+      <div><dt>Book ID</dt><dd class="mono">{{ book.book_id }}</dd></div>
+      <div><dt>Book Name</dt><dd>{{ book.name }}</dd></div>
+      <div><dt>Author</dt><dd>{{ book.author }}</dd></div>
+      <div><dt>ISBN</dt><dd class="mono">{{ book.isbn or '—' }}</dd></div>
+      <div><dt>Category</dt><dd><span class="tag">{{ book.category }}</span></dd></div>
+      <div>
+        <dt>Condition</dt>
+        <dd>
+          <span class="badge {{ 'badge-success' if book.condition == 'New' else ('badge-warning' if book.condition == 'Damaged' else 'badge-info') }}">
+            {{ book.condition }}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Availability</dt>
+        <dd>
+          <span class="badge {{ 'badge-success' if book.available else 'badge-warning' }}">
+            {{ 'Available' if book.available else 'Unavailable' }}
+          </span>
+        </dd>
+      </div>
+      <div><dt>Description</dt><dd>{{ book.description or '—' }}</dd></div>
+      <div><dt>Added</dt><dd>{{ book.created_at }}</dd></div>
+      <div><dt>Last Updated</dt><dd>{{ book.updated_at }}</dd></div>
+    </dl>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for('edit_book', book_id=book.book_id) }}">Edit Book</a>
+      {% if book.available %}
+      <a class="btn btn-success" href="{{ url_for('issue_book', book=book.book_id) }}">Issue This Book</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('delete_book', book_id=book.book_id) }}"
+            class="inline" onsubmit="return confirm('Delete this book permanently?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-danger">Delete Book</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Borrowing History</h2>
+    </div>
+    {% if history %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Transaction</th><th>Student</th><th>Issued</th>
+            <th>Due</th><th>Returned</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in history %}
+          <tr>
+            <td class="mono">{{ t.transaction_id }}</td>
+            <td>{{ t.student_name }} <span class="muted mono">({{ t.sid }})</span></td>
+            <td>{{ t.issue_date }}</td>
+            <td>{{ t.return_date }}</td>
+            <td>{{ t.actual_return_date or '—' }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if t.status == 'Returned' else 'badge-info' }}">
+                {{ t.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-title">No borrowing history</p>
+        <p class="empty-sub">This book has never been issued.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

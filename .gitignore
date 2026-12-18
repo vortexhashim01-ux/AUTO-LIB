@@ -1,0 +1,24 @@
+# Never commit real credentials
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local databases / backups (MongoDB is the live database now)
+database/*.db
+database/*.db.bak
+database/*.sqlite
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+#private files
+.env
+.env.example

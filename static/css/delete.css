@@ -1,0 +1,48 @@
+/* ==========================================================================
+   RECORD SELECTION + DELETE
+   --------------------------------------------------------------------------
+   Scoped styles for the selection checkboxes, the "Delete Selected" toolbar
+   and the compact trash buttons.  Only existing design tokens are used, so
+   the light and dark themes keep working exactly as before.
+   ========================================================================== */
+
+.select-cell {
+  width: 38px;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.select-cell input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+  accent-color: var(--maroon);
+}
+
+.table tbody tr.is-selected { background: var(--row-hover); }
+
+.bulk-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bulk-count { font-weight: 700; }
+
+.bulk-summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.trash-ico { flex: none; display: block; }
+
+/* The row delete button matches the existing .btn-xs actions exactly; only
+   the icon needs a nudge so it lines up with the text baseline. */
+.row-delete .trash-ico { margin-top: -1px; }

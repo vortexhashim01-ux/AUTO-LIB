@@ -1,0 +1,56 @@
+{% set _args = request.args.to_dict() %}
+{% set _ignore = _args.pop('page', None) %}
+{% set _qs = _args | urlencode %}
+{% set _suffix = (_qs ~ '&') if _qs else '' %}
+<div class="dl-menu">
+  <details class="dl-details">
+    <summary class="btn btn-secondary btn-sm dl-trigger"
+             title="Download {{ download_section_title|default('this section') }}">
+      <svg class="dl-ico" width="14" height="14" viewBox="0 0 24 24"
+           aria-hidden="true" focusable="false">
+        <path d="M12 3.75v10.5m0 0 3.9-3.9M12 14.25l-3.9-3.9M4.75 18.5h14.5"
+              fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Download</span>
+    </summary>
+    <div class="dl-list" role="menu" aria-label="Download formats">
+      <a class="dl-item" role="menuitem"
+         href="{{ url_for('export.download', section_key=download_section) }}?{{ _suffix }}format=xlsx">
+        <span>Excel</span><span class="dl-ext">.xlsx</span>
+      </a>
+      <a class="dl-item" role="menuitem"
+         href="{{ url_for('export.download', section_key=download_section) }}?{{ _suffix }}format=pdf">
+        <span>PDF</span><span class="dl-ext">.pdf</span>
+      </a>
+      <a class="dl-item" role="menuitem"
+         href="{{ url_for('export.download', section_key=download_section) }}?{{ _suffix }}format=docx">
+        <span>Document</span><span class="dl-ext">.docx</span>
+      </a>
+      <a class="dl-item" role="menuitem"
+         href="{{ url_for('export.download', section_key=download_section) }}?{{ _suffix }}format=json">
+        <span>Structured Data</span><span class="dl-ext">.json</span>
+      </a>
+    </div>
+  </details>
+</div>
+<script>
+  // Keep the download menu neat: only one open at a time, and close it when
+  // the librarian clicks elsewhere or presses Escape. Purely cosmetic - the
+  // menu itself works without JavaScript (native <details> element).
+  (function () {
+    function closeAll(except) {
+      var open = document.querySelectorAll('details.dl-details[open]');
+      for (var i = 0; i < open.length; i++) {
+        if (open[i] !== except) open[i].removeAttribute('open');
+      }
+    }
+    document.addEventListener('click', function (ev) {
+      var inside = ev.target.closest ? ev.target.closest('.dl-menu') : null;
+      closeAll(inside ? inside.querySelector('details') : null);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') closeAll(null);
+    });
+  })();
+</script>

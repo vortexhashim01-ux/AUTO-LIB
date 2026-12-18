@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Add Book{% endblock %}
+{% block page_title %}Add New Book{% endblock %}
+{% block page_subtitle %}Register a new title in the catalogue{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+  <div class="panel-head">
+    <h2>Book Registration</h2>
+    <a class="link" href="{{ url_for('books') }}">← Back to books</a>
+  </div>
+
+  <form method="post" action="{{ url_for('add_book') }}" class="form grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field">
+      <label for="book_id">Book ID <span class="req">*</span></label>
+      <input type="text" id="book_id" name="book_id" required
+             placeholder="e.g. B001" value="{{ form.get('book_id','') }}">
+      <small class="hint">Must be unique across the library.</small>
+    </div>
+
+    <div class="field">
+      <label for="name">Book Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" required
+             placeholder="e.g. Python Programming" value="{{ form.get('name','') }}">
+    </div>
+
+    <div class="field">
+      <label for="author">Author Name <span class="req">*</span></label>
+      <input type="text" id="author" name="author" required
+             placeholder="e.g. John Smith" value="{{ form.get('author','') }}">
+    </div>
+
+    <div class="field">
+      <label for="isbn">ISBN Number</label>
+      <input type="text" id="isbn" name="isbn"
+             placeholder="e.g. 978-0-13-468599-1" value="{{ form.get('isbn','') }}">
+      <small class="hint">Stored as text to preserve leading zeros.</small>
+    </div>
+
+    <div class="field">
+      <label for="category">Book Category <span class="req">*</span></label>
+      <select id="category" name="category" required>
+        <option value="">Select a category</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Book Condition <span class="req">*</span></label>
+      <div class="radio-row">
+        {% for cond in conditions %}
+        <label class="radio-pill">
+          <input type="radio" name="condition" value="{{ cond }}"
+                 {{ 'checked' if form.get('condition') == cond else ('checked' if not form.get('condition') and loop.first else '') }}>
+          <span>{{ cond }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field field-full">
+      <label class="checkbox-line">
+        <input type="checkbox" name="available" value="1"
+               {{ 'checked' if form.get('available') else 'checked' }}>
+        <span>Available status — mark this book as currently available in the library</span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="issue_date">Issue Date</label>
+      <input type="date" id="issue_date" name="issue_date"
+             value="{{ form.get('issue_date', today) }}">
+      <small class="hint">Reference only — real issue dates live on each transaction.</small>
+    </div>
+
+    <div class="field">
+      <label for="return_date">Return Date</label>
+      <input type="date" id="return_date" name="return_date"
+             value="{{ form.get('return_date', '') }}">
+      <small class="hint">Reference only — real due dates live on each transaction.</small>
+    </div>
+
+    <div class="field field-full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4"
+                placeholder="Short description, edition, shelf location...">{{ form.get('description','') }}</textarea>
+    </div>
+
+    <div class="form-actions field-full">
+      <a class="btn btn-ghost" href="{{ url_for('books') }}">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Book</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

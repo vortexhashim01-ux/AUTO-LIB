@@ -1,0 +1,176 @@
+/* ==========================================================================
+   UNIVERSAL STUDENT & BOOK IMPORT
+   --------------------------------------------------------------------------
+   Scoped styles for the import upload / preview / mapping / result screens.
+   Only existing design tokens are used, so the light and dark themes keep
+   working exactly as before.
+   ========================================================================== */
+
+.import-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 14px;
+  font-size: 13px;
+  color: var(--text);
+}
+.import-count strong { font-size: 14px; color: var(--heading); }
+.import-count-ok strong { color: #0e8a74; }
+.import-count-warn strong { color: #a8711b; }
+.import-count-bad strong { color: #c9363b; }
+
+.import-warning-note {
+  padding: 7px 10px;
+  border-left: 3px solid var(--gold);
+  background: var(--subtle);
+  border-radius: 6px;
+}
+
+.import-subhead {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--heading);
+  margin: 18px 0 6px;
+}
+
+.map-form {
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px 14px;
+  margin: 8px 0 12px;
+}
+
+.map-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 4px;
+}
+.map-field .hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.map-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.map-exact { background: #e3f7f2; color: #0e8a74; }
+.map-check { background: #fdf3e2; color: #a8711b; }
+
+.map-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+.map-confirm input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: var(--maroon);
+  cursor: pointer;
+  flex: none;
+}
+.import-confirm .import-note { margin: 10px 0 6px; }
+
+/* ---- Preview table ----------------------------------------------------- */
+.import-table td { vertical-align: top; }
+.import-table .imp-include {
+  width: 46px;
+  text-align: center;
+  white-space: nowrap;
+}
+.import-table .imp-cell input[type="text"] {
+  width: 100%;
+  min-width: 92px;
+}
+.import-table .imp-cell-name input { min-width: 150px; }
+.import-table .imp-cell-author input { min-width: 125px; }
+.import-table .imp-cell-email input { min-width: 175px; }
+.import-table .imp-cell-description input { min-width: 180px; }
+.import-table .imp-cell-isbn input { min-width: 125px; }
+.import-table .imp-cell-quantity input,
+.import-table .imp-cell-available_copies input { min-width: 62px; }
+.import-table .status-cell {
+  min-width: 190px;
+  max-width: 280px;
+  white-space: normal;
+}
+
+/* ---- Result page ------------------------------------------------------- */
+.import-result-panel { max-width: 1040px; }
+
+.result-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 12px;
+  margin: 12px 0 16px;
+}
+.result-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--subtle);
+}
+.result-stat span {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.result-stat strong { font-size: 20px; line-height: 1.2; color: var(--heading); }
+.result-stat.result-ok strong { color: #0e8a74; }
+.result-stat.result-warn strong { color: #a8711b; }
+.result-stat.result-bad strong { color: #c9363b; }
+
+.import-result-table td { vertical-align: top; }
+.import-result-table td:nth-child(2) { font-weight: 600; }
+.import-result-table td:last-child {
+  color: var(--text);
+  max-width: 480px;
+  white-space: normal;
+}
+
+/* ---- Dark theme adjustments for the hard-coded accents above ----------- */
+html[data-theme="dark"] .import-count-ok strong,
+html[data-theme="dark"] .result-stat.result-ok strong { color: #6fe0cb; }
+html[data-theme="dark"] .import-count-warn strong,
+html[data-theme="dark"] .result-stat.result-warn strong { color: #f3c56f; }
+html[data-theme="dark"] .import-count-bad strong,
+html[data-theme="dark"] .result-stat.result-bad strong { color: #f7a3a6; }
+html[data-theme="dark"] .map-exact { background: #123f38; color: #6fe0cb; }
+html[data-theme="dark"] .map-check { background: #4a3410; color: #f3c56f; }
+
+/* ---- Mobile ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .map-grid { grid-template-columns: 1fr; }
+  .import-counts { gap: 4px 12px; font-size: 12.5px; }
+  .result-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .import-confirm .form-actions { flex-wrap: wrap; }
+}
