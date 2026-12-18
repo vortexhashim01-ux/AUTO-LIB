@@ -1,3 +1,9 @@
+# HI BRUHHH 
+1)open terminal (or) cmd
+2)choose path (cd AUTOLIB)
+3)the use -> python app.py
+server will start and you could use AUTOLIB
+
 # AUTOLIB — College Library Management & Workflow Automation System
 
 AUTOLIB is a complete, working college library management application built with
