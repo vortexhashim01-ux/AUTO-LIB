@@ -1,7 +1,7 @@
 # HI BRUHHH 
 1)open terminal (or) cmd,<br>
-2)choose path (cd AUTOLIB)<br>
-3)then use -> python app.py<br>
+2)choose path or type (cd AUTOLIB)<br>
+3)then type -> python app.py<br>
 server will start and you could use AUTOLIB
 
 # AUTOLIB — College Library Management & Workflow Automation System
