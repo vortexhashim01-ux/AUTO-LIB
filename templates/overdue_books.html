@@ -6,7 +6,7 @@
 {% block content %}
 <div class="panel">
   <div class="panel-head">
-    <h2>Overdue Books <span class="badge badge-danger">{{ rows|length }}</span></h2>
+    <h2>Overdue Books <span class="count">{{ rows|length }}</span></h2>
     <div class="head-actions">
       {% set download_section = 'overdue' %}
       {% set download_section_title = 'overdue book records' %}
@@ -21,7 +21,7 @@
 
   <p class="section-note">
     A transaction is overdue when it is still active and its expected return date has passed.
-    Records older than <strong>{{ danger_days }} days</strong> are highlighted in red.
+    Records overdue by <strong>{{ danger_days }} days</strong> or more are marked in red.
   </p>
 
   {% if rows %}
@@ -54,8 +54,8 @@
             </a>
           </td>
           <td class="mono">{{ row.book_id }}</td>
-          <td>{{ row.issue_date }}</td>
-          <td>{{ row.return_date }}</td>
+          <td class="mono">{{ row.issue_date }}</td>
+          <td class="mono">{{ row.return_date }}</td>
           <td>
             <span class="badge {{ 'badge-danger' if row.overdue_days >= danger_days else 'badge-warning' }}">
               {{ row.overdue_days }} days
@@ -73,7 +73,7 @@
   {% else %}
   <div class="empty empty-ok">
     <p class="empty-title">No overdue books</p>
-    <p class="empty-sub">Every active loan is within its expected return date. Well done!</p>
+    <p class="empty-sub">Every active loan is within its expected return date.</p>
     <a class="btn btn-ghost" href="{{ url_for('issued_books') }}">View issued books</a>
   </div>
   {% endif %}

@@ -6,7 +6,7 @@
 {% block content %}
 <div class="panel">
   <div class="panel-head">
-    <h2>All Transactions <span class="badge badge-info">{{ total }}</span></h2>
+    <h2>All Transactions <span class="count">{{ total }}</span></h2>
     <div class="head-actions">
       {% set download_section = 'transactions' %}
       {% set download_section_title = 'all transaction records' %}
@@ -69,9 +69,9 @@
             <a class="link" href="{{ url_for('student_detail', student_id=t.sid) }}">{{ t.student_name }}</a>
             <span class="muted mono">({{ t.sid }})</span>
           </td>
-          <td>{{ t.issue_date }}</td>
-          <td>{{ t.return_date }}</td>
-          <td>{{ t.actual_return_date or '—' }}</td>
+          <td class="mono">{{ t.issue_date }}</td>
+          <td class="mono">{{ t.return_date }}</td>
+          <td class="mono">{{ t.actual_return_date or '—' }}</td>
           <td>
             {% if t.status == 'Returned' %}
               <span class="badge badge-success">Returned</span>
@@ -115,7 +115,7 @@
         Issue a book to see transactions appear here.
       {% endif %}
     </p>
-    <a class="btn btn-success" href="{{ url_for('issue_book') }}">+ Issue Book</a>
+    <a class="btn btn-primary" href="{{ url_for('issue_book') }}">+ Issue Book</a>
   </div>
   {% endif %}
 </div>

@@ -6,14 +6,14 @@
 {% block content %}
 <div class="panel">
   <div class="panel-head">
-    <h2>Active Issues <span class="badge badge-info">{{ total }}</span></h2>
+    <h2>Active Issues <span class="count">{{ total }}</span></h2>
     <div class="head-actions">
       {% set download_section = 'issued' %}
       {% set download_section_title = 'all issued book records' %}
       {% include '_download_menu.html' %}
       {% set bulk_section = 'issued' %}
       {% include '_bulk_toolbar.html' %}
-      <a class="btn btn-success btn-sm" href="{{ url_for('issue_book') }}">+ Issue Book</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('issue_book') }}">+ Issue Book</a>
     </div>
   </div>
 
@@ -58,8 +58,8 @@
             <a class="link" href="{{ url_for('student_detail', student_id=t.sid) }}">{{ t.student_name }}</a>
             <span class="muted mono">({{ t.sid }})</span>
           </td>
-          <td>{{ t.issue_date }}</td>
-          <td>{{ t.return_date }}</td>
+          <td class="mono">{{ t.issue_date }}</td>
+          <td class="mono">{{ t.return_date }}</td>
           <td>
             <span class="badge badge-info">Issued</span>
             {% if t.return_date < today %}
@@ -102,7 +102,7 @@
         Books issued to students will appear here.
       {% endif %}
     </p>
-    <a class="btn btn-success" href="{{ url_for('issue_book') }}">+ Issue Book</a>
+    <a class="btn btn-primary" href="{{ url_for('issue_book') }}">+ Issue Book</a>
   </div>
   {% endif %}
 </div>

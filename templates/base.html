@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}AUTOLIB{% endblock %} | AUTOLIB</title>
   <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%237e1d3c'/%3E%3Ctext x='32' y='44' font-family='Arial,Helvetica,sans-serif' font-size='35' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e4b9b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23ffffff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/export.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/delete.css') }}">
@@ -29,51 +29,125 @@
 
   <!-- ================= Sidebar ================= -->
   <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-logo" src="{{ url_for('static', filename='img/autolib-logo-white.png') }}"
+    <a class="brand" href="{{ url_for('dashboard') }}" title="AUTOLIB Dashboard">
+      <img class="brand-logo logo-on-light"
+           src="{{ url_for('static', filename='img/autolib-logo.png') }}"
            alt="AUTOLIB">
-      <span class="brand-mark">A</span>
-      <div class="brand-text">
-        <strong>AUTOLIB</strong>
-        <small>Library Automation</small>
+      <img class="brand-logo logo-on-dark"
+           src="{{ url_for('static', filename='img/autolib-logo-white.png') }}"
+           alt="AUTOLIB">
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-group">
+        <p class="nav-label">Overview</p>
+        <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.4"></rect>
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.4"></rect>
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.4"></rect>
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.4"></rect>
+            </svg>
+          </span>
+          Dashboard
+        </a>
       </div>
-    </div>
 
-    <nav class="nav">
-      <p class="nav-label">Overview</p>
-      <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}">
-        <span class="nav-ico">▦</span> Dashboard
-      </a>
+      <div class="nav-group">
+        <p class="nav-label">Library</p>
+        <a href="{{ url_for('books') }}" class="nav-link {{ 'active' if request.endpoint in ('books','add_book','edit_book','book_detail') }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5C10.4 5.2 8.3 4.5 5.8 4.5H3v13h2.8c2.5 0 4.6.7 6.2 2 1.6-1.3 3.7-2 6.2-2H21v-13h-2.8c-2.5 0-4.6.7-6.2 2Z"></path>
+              <path d="M12 6.5v13"></path>
+            </svg>
+          </span>
+          Books
+        </a>
+        <a href="{{ url_for('students') }}" class="nav-link {{ 'active' if request.endpoint in ('students','add_student','edit_student','student_detail') }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 20v-1.7a1.8 1.8 0 0 0-1.8-1.8H5.8A1.8 1.8 0 0 0 4 18.3V20"></path>
+              <circle cx="10" cy="8" r="3.5"></circle>
+              <path d="M20 20v-1.7a1.8 1.8 0 0 0-1.3-1.7"></path>
+              <path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"></path>
+            </svg>
+          </span>
+          Students
+        </a>
+      </div>
 
-      <p class="nav-label">Library</p>
-      <a href="{{ url_for('books') }}" class="nav-link {{ 'active' if request.endpoint in ('books','add_book','edit_book','book_detail') }}">
-        <span class="nav-ico">▤</span> Books
-      </a>
-      <a href="{{ url_for('students') }}" class="nav-link {{ 'active' if request.endpoint in ('students','add_student','edit_student','student_detail') }}">
-        <span class="nav-ico">◉</span> Students
-      </a>
+      <div class="nav-group">
+        <p class="nav-label">Circulation</p>
+        <a href="{{ url_for('issue_book') }}" class="nav-link {{ 'active' if request.endpoint == 'issue_book' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17 17 7"></path>
+              <path d="M8.5 7H17v8.5"></path>
+            </svg>
+          </span>
+          Issue Book
+        </a>
+        <a href="{{ url_for('issued_books') }}" class="nav-link {{ 'active' if request.endpoint == 'issued_books' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 6h13M8 12h13M8 18h13"></path>
+              <path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path>
+            </svg>
+          </span>
+          Issued Books
+        </a>
+        <a href="{{ url_for('return_book') }}" class="nav-link {{ 'active' if request.endpoint == 'return_book' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 7 7 17"></path>
+              <path d="M15.5 17H7V8.5"></path>
+            </svg>
+          </span>
+          Return Book
+        </a>
+        <a href="{{ url_for('returned_books') }}" class="nav-link {{ 'active' if request.endpoint == 'returned_books' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5V12a9 9 0 1 1-5.4-8.2"></path>
+              <path d="m8.8 11.6 2.5 2.5L21 4.5"></path>
+            </svg>
+          </span>
+          Returned Books
+        </a>
+        <a href="{{ url_for('overdue_books') }}" class="nav-link {{ 'active' if request.endpoint == 'overdue_books' }}">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <path d="M12 7.5V12l3 2"></path>
+            </svg>
+          </span>
+          Overdue Books
+        </a>
+      </div>
 
-      <p class="nav-label">Circulation</p>
-      <a href="{{ url_for('issue_book') }}" class="nav-link {{ 'active' if request.endpoint == 'issue_book' }}">
-        <span class="nav-ico">↗</span> Issue Book
-      </a>
-      <a href="{{ url_for('issued_books') }}" class="nav-link {{ 'active' if request.endpoint == 'issued_books' }}">
-        <span class="nav-ico">▧</span> Issued Books
-      </a>
-      <a href="{{ url_for('return_book') }}" class="nav-link {{ 'active' if request.endpoint == 'return_book' }}">
-        <span class="nav-ico">↙</span> Return Book
-      </a>
-      <a href="{{ url_for('returned_books') }}" class="nav-link {{ 'active' if request.endpoint == 'returned_books' }}">
-        <span class="nav-ico">✓</span> Returned Books
-      </a>
-      <a href="{{ url_for('overdue_books') }}" class="nav-link {{ 'active' if request.endpoint == 'overdue_books' }}">
-        <span class="nav-ico">⚠</span> Overdue Books
-      </a>
-
-      <p class="nav-label">Session</p>
-      <a href="{{ url_for('logout') }}" class="nav-link">
-        <span class="nav-ico">⏻</span> Logout
-      </a>
+      <div class="nav-group nav-group-end">
+        <a href="{{ url_for('logout') }}" class="nav-link">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 20.5H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h3.5"></path>
+              <path d="m15.5 16.5 4.5-4.5-4.5-4.5"></path>
+              <path d="M20 12H9.5"></path>
+            </svg>
+          </span>
+          Log out
+        </a>
+      </div>
     </nav>
 
     <div class="sidebar-foot">
@@ -85,7 +159,12 @@
   <!-- ================= Main ================= -->
   <div class="main">
     <header class="topbar">
-      <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Menu">☰</button>
+      <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
       <span class="topbar-brand">
         <img class="topbar-logo" src="{{ url_for('static', filename='img/autolib-logo.png') }}"
              alt="AUTOLIB">
@@ -97,8 +176,19 @@
       <button type="button" class="theme-toggle" id="theme-toggle"
               aria-label="Switch between light and dark theme"
               title="Toggle light / dark theme">
-        <span class="theme-ico theme-ico-sun">☀</span>
-        <span class="theme-ico theme-ico-moon">☾</span>
+        <span class="theme-ico theme-ico-sun" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+          </svg>
+        </span>
+        <span class="theme-ico theme-ico-moon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+          </svg>
+        </span>
       </button>
       <div class="topbar-user">
         <span class="avatar">{{ admin.username[:1]|upper }}</span>

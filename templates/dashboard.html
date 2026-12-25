@@ -5,72 +5,83 @@
 
 {% block content %}
 
-<!-- ============ Stat cards (each card links to its section) ============ -->
+<!-- ============ Stat strip (each figure links to its section) ============ -->
 <div class="stat-grid">
   <a class="stat-card" href="{{ url_for('books') }}" title="Open Books">
-    <div class="stat-ico ico-navy">▤</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.total_books }}</span>
-      <span class="stat-label">Total Books</span>
-    </div>
+    <span class="stat-label">Total Books</span>
+    <span class="stat-value">{{ stats.total_books }}</span>
   </a>
 
   <a class="stat-card" href="{{ url_for('books', availability='available') }}" title="Open available books">
-    <div class="stat-ico ico-green">✓</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.available_books }}</span>
-      <span class="stat-label">Available Books</span>
-    </div>
+    <span class="stat-label">Available Books</span>
+    <span class="stat-value">{{ stats.available_books }}</span>
   </a>
 
   <a class="stat-card" href="{{ url_for('issued_books') }}" title="Open Issued Books">
-    <div class="stat-ico ico-blue">↗</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.issued_books }}</span>
-      <span class="stat-label">Issued Books</span>
-    </div>
+    <span class="stat-label">Issued Books</span>
+    <span class="stat-value">{{ stats.issued_books }}</span>
   </a>
 
   <a class="stat-card" href="{{ url_for('students') }}" title="Open Students">
-    <div class="stat-ico ico-indigo">◉</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.total_students }}</span>
-      <span class="stat-label">Total Students</span>
-    </div>
+    <span class="stat-label">Total Students</span>
+    <span class="stat-value">{{ stats.total_students }}</span>
   </a>
 
-  <a class="stat-card" href="{{ url_for('overdue_books') }}" title="Open Overdue Books">
-    <div class="stat-ico ico-red">⚠</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.overdue }}</span>
-      <span class="stat-label">Overdue Books</span>
-    </div>
+  <a class="stat-card{{ ' is-alert' if stats.overdue else '' }}" href="{{ url_for('overdue_books') }}" title="Open Overdue Books">
+    <span class="stat-label">Overdue Books</span>
+    <span class="stat-value">{{ stats.overdue }}</span>
   </a>
 
   <a class="stat-card" href="{{ url_for('returned_books', when='today') }}" title="Show books returned today">
-    <div class="stat-ico ico-amber">↙</div>
-    <div class="stat-body">
-      <span class="stat-value">{{ stats.returned_today }}</span>
-      <span class="stat-label">Returned Today</span>
-    </div>
+    <span class="stat-label">Returned Today</span>
+    <span class="stat-value">{{ stats.returned_today }}</span>
   </a>
 </div>
 
 <!-- ============ Quick actions ============ -->
-<div class="panel">
-  <div class="panel-head">
-    <h2>Quick Actions</h2>
-  </div>
+<div class="quick-bar">
+  <span class="quick-label">Quick Actions</span>
   <div class="quick-actions">
-    <a class="btn btn-primary" href="{{ url_for('add_book') }}"><span class="btn-ico">+</span> Add Book</a>
-    <a class="btn btn-secondary" href="{{ url_for('add_student') }}"><span class="btn-ico">+</span> Add Student</a>
-    <a class="btn btn-success" href="{{ url_for('issue_book') }}"><span class="btn-ico">↗</span> Issue Book</a>
-    <a class="btn btn-warning" href="{{ url_for('return_book') }}"><span class="btn-ico">↙</span> Return Book</a>
-    <a class="btn btn-ghost" href="{{ url_for('daily_report') }}"><span class="btn-ico">✉</span> Send Daily Report</a>
+    <a class="btn btn-primary" href="{{ url_for('issue_book') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 17 17 7"></path><path d="M8.5 7H17v8.5"></path>
+      </svg>
+      Issue Book
+    </a>
+    <a class="btn btn-secondary" href="{{ url_for('return_book') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17 7 7 17"></path><path d="M15.5 17H7V8.5"></path>
+      </svg>
+      Return Book
+    </a>
+    <a class="btn btn-secondary" href="{{ url_for('add_book') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Add Book
+    </a>
+    <a class="btn btn-secondary" href="{{ url_for('add_student') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Add Student
+    </a>
+    <a class="btn btn-ghost" href="{{ url_for('daily_report') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+        <path d="m3.5 7 8.5 6 8.5-6"></path>
+      </svg>
+      Send Daily Report
+    </a>
   </div>
 </div>
 
-<div class="two-col">
+<div class="two-col two-col-lead">
 
   <!-- ============ Recent transactions ============ -->
   <div class="panel">
@@ -130,8 +141,8 @@
           {% for c in category_stats %}
           <tr>
             <td>{{ c.category }}</td>
-            <td><span class="badge badge-info">{{ c.total }}</span></td>
-            <td><span class="badge badge-success">{{ c.available_count or 0 }}</span></td>
+            <td class="num">{{ c.total }}</td>
+            <td class="num">{{ c.available_count or 0 }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -150,7 +161,7 @@
 <!-- ============ Overdue ============ -->
 <div class="panel">
   <div class="panel-head">
-    <h2>⚠ Overdue Books</h2>
+    <h2>Overdue Books</h2>
     <a class="link" href="{{ url_for('overdue_books') }}">Full overdue list</a>
   </div>
   {% if overdue_rows %}
@@ -167,8 +178,8 @@
         <tr class="row-danger">
           <td>{{ row.book_name }} <span class="muted mono">({{ row.book_id }})</span></td>
           <td>{{ row.student_name }} <span class="muted mono">({{ row.student_id }})</span></td>
-          <td>{{ row.issue_date }}</td>
-          <td>{{ row.return_date }}</td>
+          <td class="mono">{{ row.issue_date }}</td>
+          <td class="mono">{{ row.return_date }}</td>
           <td><span class="badge badge-danger">{{ row.overdue_days }} days</span></td>
         </tr>
         {% endfor %}

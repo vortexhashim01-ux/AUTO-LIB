@@ -2,9 +2,8 @@
    DOWNLOAD MENU  (section export buttons)
    --------------------------------------------------------------------------
    Isolated stylesheet for the small "Download" button added to the header of
-   each data section.  It only uses the design tokens already defined in
-   style.css, so the existing light and dark themes are inherited exactly.
-   No existing rule is overridden.
+   each data section. It only uses the design tokens defined in style.css, so
+   both themes inherit automatically.
    ========================================================================== */
 
 .dl-menu {
@@ -36,15 +35,15 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 60;
-  min-width: 188px;
+  min-width: 196px;
   padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-inner);
+  box-shadow: var(--shadow-pop);
 }
 
 .dl-item {
@@ -53,32 +52,32 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 10px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--r-xs);
   color: var(--text);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .dl-item:hover,
 .dl-item:focus-visible {
   background: var(--row-hover);
-  color: var(--maroon);
+  color: var(--accent);
   text-decoration: none;
 }
 .dl-item:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--btn-focus-ring);
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
 }
-html[data-theme="dark"] .dl-item:hover,
-html[data-theme="dark"] .dl-item:focus-visible { color: #f3b3c8; }
 
 .dl-ext {
   color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: .01em;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* Never let the menu leave the screen on a phone: open it to the right of

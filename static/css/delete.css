@@ -2,14 +2,14 @@
    RECORD SELECTION + DELETE
    --------------------------------------------------------------------------
    Scoped styles for the selection checkboxes, the "Delete Selected" toolbar
-   and the compact trash buttons.  Only existing design tokens are used, so
-   the light and dark themes keep working exactly as before.
+   and the compact trash buttons. Only tokens defined in style.css are used,
+   so the light and dark themes keep working automatically.
    ========================================================================== */
 
 .select-cell {
-  width: 38px;
+  width: 40px;
   padding-left: 8px !important;
-  padding-right: 8px !important;
+  padding-right: 4px !important;
   text-align: center;
   white-space: nowrap;
 }
@@ -20,10 +20,10 @@
   margin: 0;
   vertical-align: middle;
   cursor: pointer;
-  accent-color: var(--maroon);
+  accent-color: var(--accent);
 }
 
-.table tbody tr.is-selected { background: var(--row-hover); }
+.table tbody tr.is-selected { background: var(--accent-soft); }
 
 .bulk-tools {
   display: inline-flex;
@@ -32,11 +32,15 @@
   flex-wrap: wrap;
 }
 
-.bulk-count { font-weight: 700; }
+.bulk-count {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+}
 
 .bulk-summary {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
 }

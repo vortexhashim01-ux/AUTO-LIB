@@ -10,16 +10,24 @@
   var section = document.getElementById("analytics");
   if (!section) { return; }
 
+  /* Paper + ink palette (matches the design tokens in style.css). */
   var PALETTE = {
-    maroon:     "#7e1d3c",
-    maroonLite: "#a8335a",
-    teal:       "#14a38b",
-    sky:        "#2d9cdb",
-    coral:      "#e5484d",
-    gold:       "#e3a63b",
-    tipBg:      "#3b0b1b",
-    tipFg:      "#ffffff"
+    ink:         "#2e4b9b",
+    inkDark:     "#8fa9ea",
+    returns:     "#c0b39d",
+    returnsDark: "#8a847a",
+    success:     "#2f6b4f",
+    successDark: "#86c2a4",
+    danger:      "#a5372c",
+    dangerDark:  "#e58f85",
+    bar:         "#7b7266",
+    barDark:     "#b7aea0",
+    tipBg:       "#1f1b16",
+    tipFg:       "#fffaf0"
   };
+
+  var UI_FONT = '"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
+  var NUM_FONT = '"IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace';
 
   var els = {
     label:        document.getElementById("ana-range-label"),
@@ -59,9 +67,10 @@
   var centerInfo = {
     text: 0,
     label: "Total Books",
-    color: "#2a1620",
-    labelColor: "#4d3b44",
-    fontFamily: "Inter, system-ui, sans-serif"
+    color: "#1f1b16",
+    labelColor: "#7b7266",
+    fontFamily: NUM_FONT,
+    labelFont: UI_FONT
   };
 
   /* ------------------------------------------------------------------ */
@@ -204,28 +213,35 @@
 
     return {
       dark: dark,
-      axis: token("--chart-axis", "#8a7782"),
-      grid: token("--chart-grid", "#eadde3"),
-      card: token("--card", "#ffffff"),
-      heading: token("--text-heading", "#2a1620"),
-      muted: token("--text-muted", "#8a7782"),
-      maroon: dark ? PALETTE.maroonLite : PALETTE.maroon
+      axis: token("--chart-axis", "#7b7266"),
+      grid: token("--chart-grid", "#e8e2d7"),
+      card: token("--card", "#fdfbf7"),
+      heading: token("--text-heading", "#1f1b16"),
+      muted: token("--text-muted", "#7b7266"),
+      accent: token("--accent", dark ? PALETTE.inkDark : PALETTE.ink),
+      returns: dark ? PALETTE.returnsDark : PALETTE.returns,
+      success: dark ? PALETTE.successDark : PALETTE.success,
+      danger: dark ? PALETTE.dangerDark : PALETTE.danger,
+      bar: dark ? PALETTE.barDark : PALETTE.bar,
+      tipBg: token("--chart-tip-bg", PALETTE.tipBg),
+      tipFg: token("--chart-tip-fg", PALETTE.tipFg)
     };
   }
 
   function tooltipTheme(t) {
     return {
-      backgroundColor: PALETTE.tipBg,
-      titleColor: PALETTE.tipFg,
-      bodyColor: PALETTE.tipFg,
-      borderColor: PALETTE.maroonLite,
+      backgroundColor: t.tipBg,
+      titleColor: t.tipFg,
+      bodyColor: t.tipFg,
+      borderColor: t.axis,
       borderWidth: 1,
-      padding: 9,
-      cornerRadius: 7,
+      padding: 10,
+      cornerRadius: 6,
       displayColors: true,
-      boxWidth: 9,
-      boxHeight: 9,
-      titleFont: { weight: "700" }
+      boxWidth: 8,
+      boxHeight: 8,
+      titleFont: { family: UI_FONT, weight: "600", size: 12 },
+      bodyFont: { family: UI_FONT, weight: "400", size: 12 }
     };
   }
 
@@ -235,12 +251,12 @@
       align: "end",
       labels: {
         color: t.axis,
-        boxWidth: 11,
-        boxHeight: 11,
+        boxWidth: 10,
+        boxHeight: 10,
         usePointStyle: true,
         pointStyle: "rectRounded",
         padding: 14,
-        font: { size: 11, weight: "600" }
+        font: { family: UI_FONT, size: 11.5, weight: "500" }
       }
     };
   }
@@ -249,7 +265,7 @@
     return {
       ticks: {
         color: t.axis,
-        font: { size: 10.5 },
+        font: { family: UI_FONT, size: 10.5, weight: "400" },
         maxRotation: 0,
         autoSkip: true
       },
@@ -335,19 +351,20 @@
         var x = meta.data[0].x;
         var y = meta.data[0].y;
         var ctx = chart.ctx;
-        var font = opts.fontFamily || "Inter, system-ui, sans-serif";
+        var font = opts.fontFamily || NUM_FONT;
+        var labelFont = opts.labelFont || UI_FONT;
 
         ctx.save();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        ctx.fillStyle = opts.color || "#2a1620";
-        ctx.font = "800 26px " + font;
-        ctx.fillText(String(opts.text), x, y - 7);
+        ctx.fillStyle = opts.color || "#1f1b16";
+        ctx.font = "500 28px " + font;
+        ctx.fillText(String(opts.text), x, y - 8);
 
-        ctx.fillStyle = opts.labelColor || opts.color || "#8a7782";
-        ctx.font = "600 11px " + font;
-        ctx.fillText(opts.label || "Books", x, y + 16);
+        ctx.fillStyle = opts.labelColor || opts.color || "#7b7266";
+        ctx.font = "400 11px " + labelFont;
+        ctx.fillText(opts.label || "Books", x, y + 17);
         ctx.restore();
       }
     };
@@ -397,16 +414,16 @@
           {
             label: "Issued",
             data: data.issued || [],
-            backgroundColor: t.maroon,
-            borderRadius: 4,
-            maxBarThickness: 26
+            backgroundColor: t.accent,
+            borderRadius: 3,
+            maxBarThickness: 22
           },
           {
             label: "Returned",
             data: data.returned || [],
-            backgroundColor: PALETTE.teal,
-            borderRadius: 4,
-            maxBarThickness: 26
+            backgroundColor: t.returns,
+            borderRadius: 3,
+            maxBarThickness: 22
           }
         ]
       },
@@ -429,7 +446,7 @@
           x: axisTheme(t),
           y: Object.assign(axisTheme(t), {
             beginAtZero: true,
-            ticks: { color: t.axis, precision: 0, font: { size: 10.5 } }
+            ticks: { color: t.axis, precision: 0, font: { family: UI_FONT, size: 10.5, weight: "400" } }
           })
         }
       }
@@ -444,15 +461,15 @@
         datasets: [{
           label: "Issued",
           data: data.issued || [],
-          borderColor: PALETTE.sky,
-          backgroundColor: "rgba(45, 156, 219, .18)",
-          pointBackgroundColor: PALETTE.sky,
-          pointBorderColor: PALETTE.sky,
-          pointRadius: 2.5,
-          pointHoverRadius: 5,
+          borderColor: t.accent,
+          backgroundColor: t.dark ? "rgba(143, 169, 234, .14)" : "rgba(46, 75, 155, .09)",
+          pointBackgroundColor: t.accent,
+          pointBorderColor: t.card,
+          pointRadius: 2,
+          pointHoverRadius: 4.5,
           borderWidth: 2,
           fill: true,
-          tension: 0.35
+          tension: 0.32
         }]
       },
       options: {
@@ -472,7 +489,7 @@
           x: axisTheme(t),
           y: Object.assign(axisTheme(t), {
             beginAtZero: true,
-            ticks: { color: t.axis, precision: 0, font: { size: 10.5 } }
+            ticks: { color: t.axis, precision: 0, font: { family: UI_FONT, size: 10.5, weight: "400" } }
           })
         }
       }
@@ -498,7 +515,7 @@
         labels: ["Available", "Issued", "Overdue"],
         datasets: [{
           data: statusValues,
-          backgroundColor: [PALETTE.teal, t.maroon, PALETTE.coral],
+          backgroundColor: [t.success, t.accent, t.danger],
           borderColor: t.card,
           borderWidth: 2,
           hoverOffset: 4
@@ -507,7 +524,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "64%",
+        cutout: "66%",
         animation: { duration: 320 },
         plugins: {
           legend: {
@@ -519,7 +536,7 @@
               usePointStyle: true,
               pointStyle: "circle",
               padding: 14,
-              font: { size: 11, weight: "600" }
+              font: { family: UI_FONT, size: 11.5, weight: "500" }
             }
           },
           tooltip: Object.assign({}, tip, {
@@ -544,9 +561,9 @@
         datasets: [{
           label: "Times issued",
           data: topBooks.map(function (book) { return book.count; }),
-          backgroundColor: PALETTE.gold,
-          borderRadius: 4,
-          maxBarThickness: 18
+          backgroundColor: t.bar,
+          borderRadius: 3,
+          maxBarThickness: 16
         }]
       },
       options: {
@@ -565,13 +582,13 @@
         scales: {
           x: Object.assign(axisTheme(t), {
             beginAtZero: true,
-            ticks: { color: t.axis, precision: 0, font: { size: 10.5 } }
+            ticks: { color: t.axis, precision: 0, font: { family: UI_FONT, size: 10.5, weight: "400" } }
           }),
           y: Object.assign(axisTheme(t), {
             grid: { display: false },
             ticks: {
               color: t.axis,
-              font: { size: 11 },
+              font: { family: UI_FONT, size: 11, weight: "400" },
               autoSkip: false,
               callback: function (value) {
                 var text = String(this.getLabelForValue(value));

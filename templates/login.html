@@ -4,82 +4,105 @@
 <button type="button" class="theme-toggle auth-toggle" id="theme-toggle"
         aria-label="Switch between light and dark theme"
         title="Toggle light / dark theme">
-  <span class="theme-ico theme-ico-sun">☀</span>
-  <span class="theme-ico theme-ico-moon">☾</span>
+  <span class="theme-ico theme-ico-sun" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+    </svg>
+  </span>
+  <span class="theme-ico theme-ico-moon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+    </svg>
+  </span>
 </button>
 <div class="auth-wrap">
-  <div class="auth-card">
-    <div class="auth-brand has-logo">
-      <img class="auth-logo" src="{{ url_for('static', filename='img/autolib-logo.png') }}"
-           alt="AUTOLIB">
-      <span class="brand-mark lg">A</span>
-      <h1>RSR-AUTOLIB</h1>
-      <p>Only librarians can access &amp; Automation</p>
+  <div class="auth-shell">
+    <div class="auth-pane">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <img class="auth-logo logo-on-light"
+               src="{{ url_for('static', filename='img/autolib-logo.png') }}"
+               alt="AUTOLIB">
+          <img class="auth-logo logo-on-dark"
+               src="{{ url_for('static', filename='img/autolib-logo-white.png') }}"
+               alt="AUTOLIB">
+          <h1>Sign in to the library desk</h1>
+          <p>Librarian access for the AUTOLIB catalogue and circulation.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="field">
+            <label for="username">Username or Email</label>
+            <div class="input-shell">
+              <span class="input-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="3.6"></circle>
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+                </svg>
+              </span>
+              <input type="text" class="input" id="username" name="username" required autofocus
+                     placeholder="Username or email" autocomplete="username">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-shell has-toggle">
+              <span class="input-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4.5" y="10" width="15" height="10" rx="2.4"></rect>
+                  <path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10"></path>
+                </svg>
+              </span>
+              <input type="password" class="input" id="password" name="password" required
+                     placeholder="Password" autocomplete="current-password">
+              <button type="button" class="pw-toggle" id="pw-toggle"
+                      aria-label="Show password" aria-pressed="false"
+                      title="Show password">
+                <svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                  <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path>
+                  <circle cx="12" cy="12" r="3.1"></circle>
+                </svg>
+                <svg class="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                  <path d="M10.6 5.9A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4"></path>
+                  <path d="M6.2 7.6A17.2 17.2 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.2-1"></path>
+                  <path d="M9.9 9.9a3.1 3.1 0 0 0 4.3 4.3"></path>
+                  <path d="M3.5 3.5l17 17"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <p class="auth-foot">For authorized library staff. Unauthorized access is prohibited.</p>
+      </div>
     </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="form">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-      <div class="field">
-        <label for="username">Username or Email</label>
-        <div class="input-shell">
-          <span class="input-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="3.6"></circle>
-              <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
-            </svg>
-          </span>
-          <input type="text" class="input" id="username" name="username" required autofocus
-                 placeholder="Enter your username" autocomplete="username">
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="password">Password</label>
-        <div class="input-shell has-toggle">
-          <span class="input-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4.5" y="10" width="15" height="10" rx="2.4"></rect>
-              <path d="M8.2 10V7.6a3.8 3.8 0 0 1 7.6 0V10"></path>
-            </svg>
-          </span>
-          <input type="password" class="input" id="password" name="password" required
-                 placeholder="Enter your password" autocomplete="current-password">
-          <button type="button" class="pw-toggle" id="pw-toggle"
-                  aria-label="Show password" aria-pressed="false"
-                  title="Show password">
-            <svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path>
-              <circle cx="12" cy="12" r="3.1"></circle>
-            </svg>
-            <svg class="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-              <path d="M10.6 5.9A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4"></path>
-              <path d="M6.2 7.6A17.2 17.2 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.2-1"></path>
-              <path d="M9.9 9.9a3.1 3.1 0 0 0 4.3 4.3"></path>
-              <path d="M3.5 3.5l17 17"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
-    </form>
-
-    <p class="auth-foot">Mini project. Unauthorized access is prohibited.</p>
+    <figure class="auth-scene">
+      <img src="{{ url_for('static', filename='img/login-bg.png') }}"
+           alt="AUTOLIB campus library">
+    </figure>
   </div>
 </div>
 

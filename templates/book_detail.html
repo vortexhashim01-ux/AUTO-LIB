@@ -34,8 +34,8 @@
         </dd>
       </div>
       <div><dt>Description</dt><dd>{{ book.description or '—' }}</dd></div>
-      <div><dt>Added</dt><dd>{{ book.created_at }}</dd></div>
-      <div><dt>Last Updated</dt><dd>{{ book.updated_at }}</dd></div>
+      <div><dt>Added</dt><dd class="mono">{{ book.created_at }}</dd></div>
+      <div><dt>Last Updated</dt><dd class="mono">{{ book.updated_at }}</dd></div>
     </dl>
 
     <div class="form-actions">

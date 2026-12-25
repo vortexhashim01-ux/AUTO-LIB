@@ -51,6 +51,41 @@ _db = None
 # ---------------------------------------------------------------------------
 # Connection helpers
 # ---------------------------------------------------------------------------
+def _connection_hints(exc):
+    """Human-readable troubleshooting steps for a failed connection."""
+    text = str(exc).lower()
+    hints = []
+    if ("10061" in text or "connection refused" in text
+            or "connection reset" in text or "serverselectiontimeout" in text):
+        if "mongodb.net" in config.MONGO_URI.lower():
+            hints.append("MongoDB Atlas: check that your current IP is allowed in "
+                         "Network Access, and that the cluster host name is correct.")
+        else:
+            hints.append("Local MongoDB is not running (or is on another port).")
+            hints.append("Start it, then try again. On this PC a hidden "
+                         "auto-start already runs it at Windows sign-in; to start "
+                         "it manually run:")
+            hints.append(r'  wscript "%LOCALAPPDATA%\AUTOLIB\mongodb\start-mongodb.vbs"')
+            hints.append("If MongoDB is installed as a service instead: "
+                         'net start MongoDB (run terminal as Administrator).')
+            hints.append("Verify the port is open: "
+                         "Test-NetConnection 127.0.0.1 -Port 27017")
+    if "authentication failed" in text or "code': 18" in text:
+        hints.append("Authentication failed: check the username/password in "
+                     "MONGO_URI and add ?authSource=admin if needed.")
+    if ("nameresolution" in text or "getaddrinfo" in text
+            or "name or service not known" in text):
+        hints.append("The MongoDB host name in MONGO_URI could not be resolved. "
+                     "Check the connection string for typos.")
+    if "ssl" in text or "tls" in text:
+        hints.append("TLS error: Atlas requires mongodb+srv:// (TLS is then "
+                     "automatic). Verify the cluster URI in MongoDB Atlas.")
+    if not hints:
+        hints.append("Verify MONGO_URI and make sure the MongoDB server is "
+                     "running and reachable from this PC.")
+    return hints
+
+
 def get_client():
     """Return the shared MongoClient (created and pinged on first use)."""
     global _client
@@ -67,12 +102,23 @@ def get_client():
             # clear message, instead of on the first page load.
             _client.admin.command("ping")
         except PyMongoError as exc:
+            # Never keep a half-open client: the next attempt must reconnect.
+            if _client is not None:
+                try:
+                    _client.close()
+                except Exception:
+                    pass
+            _client = None
             print("=" * 70, file=sys.stderr)
             print("  AUTOLIB - MONGODB CONNECTION ERROR", file=sys.stderr)
             print("=" * 70, file=sys.stderr)
             print(f"  Could not connect using MONGO_URI from the .env file.",
                   file=sys.stderr)
             print(f"  Reason: {exc}", file=sys.stderr)
+            print("-" * 70, file=sys.stderr)
+            print("  How to fix:", file=sys.stderr)
+            for hint in _connection_hints(exc):
+                print(f"   - {hint}", file=sys.stderr)
             print("-" * 70, file=sys.stderr)
             print("  Check MONGO_URI / MONGO_DB_NAME in:", file=sys.stderr)
             print(f"    {config.ENV_PATH}", file=sys.stderr)
