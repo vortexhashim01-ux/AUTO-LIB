@@ -27,7 +27,7 @@
     <span class="stat-value">{{ stats.total_students }}</span>
   </a>
 
-  <a class="stat-card{{ ' is-alert' if stats.overdue else '' }}" href="{{ url_for('overdue_books') }}" title="Open Overdue Books">
+  <a class="stat-card" href="{{ url_for('overdue_books') }}" title="Open Overdue Books"{% if stats.overdue %} data-alert="1"{% endif %}>
     <span class="stat-label">Overdue Books</span>
     <span class="stat-value">{{ stats.overdue }}</span>
   </a>

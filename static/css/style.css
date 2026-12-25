@@ -738,7 +738,7 @@ a.stat-card:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--foc
   color: var(--heading);
   font-variant-numeric: tabular-nums;
 }
-.stat-card.is-alert .stat-value { color: var(--danger-ink); }
+.stat-card[data-alert] .stat-value { color: var(--danger-ink); }
 
 /* Quick actions strip */
 .quick-bar {
